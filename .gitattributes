@@ -1,0 +1,9 @@
+* text=auto
+*.js text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.png binary
+*.jpg binary
+*.woff binary
+wallpaper/assets.js -diff
+wallpaper/fittings.js -diff

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+checks/
+monitor/
+ref/
+*.zip
+*.mp4
+scene-*.jpg
+check.py
+checkpanel.py
+verify.py

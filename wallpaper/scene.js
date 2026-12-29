@@ -16,7 +16,7 @@ const fragmentSource=`
 precision highp float;
 varying vec2 uv;
 uniform sampler2D train,city,grain,strap;
-uniform vec2 crop;
+uniform vec2 crop,board;
 uniform float pan;
 uniform vec4 weather;
 uniform vec3 impulse;
@@ -175,13 +175,23 @@ void main(){
  offset.x+=charm*(p.y-755.)*impulse.z*.18;
  vec2 v=u+movement*offset/vec2(1672.,941.);
  vec4 base=texture2D(train,v);
+ // On portrait screens the passenger display hangs from the window instead of the wall.
+ vec2 lit=p;
+ float hung=0.,shadow=0.;
+ if(board.x>0.){
+   vec2 s=p-board;
+   vec2 e=abs(s-vec2(186.,87.))-vec2(176.,77.);
+   hung=1.-smoothstep(9.,10.5,length(max(e,0.)));
+   shadow=1.-smoothstep(2.,22.,length(max(abs(s-vec2(186.,94.))-vec2(176.,77.),0.)));
+   if(hung>0.){lit=s+vec2(1248.,30.);base=mix(base,vec4(texture2D(train,lit/vec2(1672.,941.)).rgb,1.),hung);}
+ }
  vec2 g=u*vec2(1.78,1.);
  float cloud=noise(g,.019)*.58+noise(g,.049)*.29+noise(g,.10)*.13;
  float fine=noise(g,2.1);
  float f=blend;
  float wash=paper;
  vec3 weights=mix(lightMix(oldScene),lightMix(newScene),f);
- vec3 c=mix(grade(base.rgb,oldScene,p,wash),grade(base.rgb,newScene,p,wash),f);
+ vec3 c=mix(grade(base.rgb,oldScene,lit,wash),grade(base.rgb,newScene,lit,wash),f);
  float shade=weather.x;
  vec3 tone=vec3(.69,.78,.9);
  c=mix(c,c*tone,shade*.65);
@@ -241,6 +251,7 @@ void main(){
    sky=mix(sky,sky*.84+vec3(.135,.121,.13),wash);
    c=mix(sky,c,base.a);
  }
+ c*=1.-.34*shadow*(1.-hung);
  float dusk=mix(1.-step(.5,oldScene),1.-step(.5,newScene),f);
  vec2 sun=p-vec2(843.,128.);
  c+=dusk*(1.-dark)*(1.-shade)*vec3(1.,.55,.21)*(.26*bell(sun/vec2(220.,185.))+.12*bell(sun/vec2(430.,38.)));
@@ -288,19 +299,24 @@ function texture(name,i,img,repeat=false){
 }
 let camera;
 function resize(){
- const scale=Math.min(devicePixelRatio,2560/innerWidth,1600/innerHeight);
+ if(!innerWidth||!innerHeight)return;
+ const scale=Math.min(devicePixelRatio,2560/Math.max(innerWidth,innerHeight),1600/Math.min(innerWidth,innerHeight));
  canvas.width=Math.round(innerWidth*scale);canvas.height=Math.round(innerHeight*scale);
  gl.viewport(0,0,canvas.width,canvas.height);
  const ratio=innerWidth/innerHeight*941/1672;
- const cw=Math.min(1,Math.max(.72,ratio)),ch=Math.max(.62,Math.min(1,1/ratio));
- const pan=(1-cw)*.5;
- gl.uniform2f(loc('crop'),cw,ch);gl.uniform1f(loc('pan'),pan);
+ // Crop, never stretch: wide screens lose the floor, narrow ones the left side.
+ const cw=Math.min(1,ratio),ch=Math.min(1,1/ratio);
+ // Too narrow for both the passenger and the wall display: follow the passenger.
+ const hung=cw<.62,left=hung?Math.min(862/1672+cw/2,1240/1672)-cw:1-cw;
+ const at=hung?[left*1672+10,14]:[1248,30];
+ gl.uniform2f(loc('crop'),cw,ch);gl.uniform1f(loc('pan'),left-(1-cw)*.5);
+ gl.uniform2f(loc('board'),hung?at[0]:-1,at[1]);
  const sx=innerWidth/(1672*cw),sy=innerHeight/(941*ch);
- camera={sx,sy,x:(1-cw)*1672,y:0};
+ camera={sx,sy,x:left*1672,y:0};
  const pitch=Math.min(sx,sy);
  const sign=el('board');
  sign.style.setProperty('--pitch',pitch+'px');
- Object.assign(sign.style,{display:'block',width:372*sx+'px',height:174*sy+'px',left:(1248-camera.x)*sx+'px',top:(30-camera.y)*sy+'px'});
+ Object.assign(sign.style,{display:'block',width:372*sx+'px',height:174*sy+'px',left:(at[0]-camera.x)*sx+'px',top:(at[1]-camera.y)*sy+'px'});
 }
 // Range-weighted smoothing preserves ink outlines and removes paper speckle.
 function soften(img){

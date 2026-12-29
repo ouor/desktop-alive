@@ -1,6 +1,6 @@
 """Offline regression checks for problems found in the 2026-12-29 review."""
 from pathlib import Path
-import base64
+import base64,sys
 import numpy as np
 from playwright.sync_api import sync_playwright
 url=(Path(__file__).resolve().parent/'wallpaper/index.html').as_uri()
@@ -41,14 +41,23 @@ def precipitation(page):
  a,b=(rain-dry).ravel(),(drizzle-dry).ravel()
  match=np.corrcoef(a,b)[0,1]
  assert match>.9,('drizzle is not a lighter rain',match)
-checks=[fps,context,precipitation]
+def proportions(page):
+ """Every screen shape keeps the picture's proportions and the display on screen."""
+ for w,h in [(1920,1080),(1280,800),(1280,1024),(1024,1024),(1080,1920),(1440,2560),(2560,1080),(3840,1080)]:
+  page.set_viewport_size({'width':w,'height':h})
+  sx,sy,box=page.evaluate("resize();[camera.sx,camera.sy,el('board').getBoundingClientRect().toJSON()]")
+  assert abs(sx/sy-1)<1e-6,(w,h,sx/sy)
+  assert box['left']>=0 and box['top']>=0 and box['right']<=w and box['bottom']<=h,(w,h,box)
+checks=[fps,context,precipitation,proportions]
+# Name checks on the command line to run only those, for example in parallel.
+checks=[c for c in checks if not sys.argv[1:] or c.__name__ in sys.argv[1:]]
 with sync_playwright() as pw:
  b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
  for check in checks:
   page=b.new_page(viewport={'width':320,'height':180},offline=True)
   errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.add_init_script(manual)
-  page.goto(url);page.wait_for_selector('canvas[data-ready]',timeout=15000)
+  page.goto(url);page.wait_for_selector('canvas[data-ready]',timeout=8000)
   check(page)
   assert not errors,errors
   print('OK',check.__name__);page.close()

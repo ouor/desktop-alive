@@ -14,7 +14,7 @@
 
 ## 설치
 
-1. **[yasiro-train.zip](https://github.com/ouor/desktop-alive/releases/download/yasiro-v1.0/yasiro-train.zip)**을 받아 압축을 풉니다.
+1. [**yasiro-train.zip**](https://github.com/ouor/desktop-alive/releases/download/yasiro-v1.0/yasiro-train.zip)을 받아 압축을 풉니다.
 2. Steam 라이브러리에서 **Wallpaper Engine** 우클릭 → **관리** → **로컬 파일 보기**
 3. 열린 폴더의 `projects` → `myprojects`에 `yasiro-train` 폴더를 넣습니다.
 4. Wallpaper Engine **설치됨** 탭에서 **한강을 건너는 동안**을 고릅니다. 안 보이면 Wallpaper Engine을 다시 켭니다.

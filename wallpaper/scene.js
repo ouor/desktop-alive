@@ -411,12 +411,12 @@ async function start(){
  canvas.addEventListener('webglcontextrestored',()=>{build(layers);resize()});
  let last=performance.now(),elapsed=0,travel=0;
  const climate=[0,0,0,0];
- const taps=[-10,-10,-10];
+ const taps=[9,9,9]; // Seconds since each strap or charm was clicked.
  canvas.onpointerdown=e=>{
   if(!opt.interactive)return;
   const x=e.clientX/camera.sx+camera.x,y=e.clientY/camera.sy+camera.y;
   [[110,121,83],[1064,121,83],[1152,787,39]].forEach(([a,b,r],i)=>{
-   if(Math.hypot(x-a,y-b)<r)taps[i]=elapsed;
+   if(Math.hypot(x-a,y-b)<r)taps[i]=0;
   });
  };
  function draw(now){
@@ -426,9 +426,9 @@ async function start(){
    travel=(travel+dt*.016*Math.max(0,opt.trainspeed)/100)%.91;
    const date=new Date();
    const [from,to,blend]=lighting(date,opt.scene);
-   gl.uniform3fv(loc('impulse'),taps.map((at,i)=>{
-    const dt=elapsed-at;
-    return dt>=0&&dt<5?Math.sin(dt*(i===2?13:8))*Math.exp(-1.55*dt):0;
+   gl.uniform3fv(loc('impulse'),taps.map((age,i)=>{
+    taps[i]=age+dt;
+    return age<5?Math.sin(age*(i===2?13:8))*Math.exp(-1.55*age):0;
    }));
    gl.uniform1f(loc('season'),opt.seasons?Math.floor(((date.getMonth()+1)%12)/3):-1);
    const target=weatherFx();

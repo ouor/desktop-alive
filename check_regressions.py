@@ -48,7 +48,16 @@ def proportions(page):
   sx,sy,box=page.evaluate("resize();[camera.sx,camera.sy,el('board').getBoundingClientRect().toJSON()]")
   assert abs(sx/sy-1)<1e-6,(w,h,sx/sy)
   assert box['left']>=0 and box['top']>=0 and box['right']<=w and box['bottom']<=h,(w,h,box)
-checks=[fps,context,precipitation,proportions]
+def taps(page):
+ """One click swings a strap once, even after the animation clock wraps at an hour."""
+ hits=page.evaluate("""()=>{fpsLimit=Infinity;let swing,n=0;const set=gl.uniform3fv.bind(gl);
+  gl.uniform3fv=(l,v)=>{swing=Math.abs(v[0]);set(l,v)};gl.drawArrays=()=>{};
+  const step=()=>{frame(n+=100);return swing>.05};
+  for(let i=0;i<100;i++)if(step())throw Error('moved before the click');
+  canvas.onpointerdown({clientX:(110-camera.x)*camera.sx,clientY:(121-camera.y)*camera.sy});
+  const hits=[];for(let i=0;i<37000;i++)if(step())hits.push(i/10);return hits}""")
+ assert hits and hits[-1]<5,(hits[:1],hits[-1:])
+checks=[fps,context,precipitation,proportions,taps]
 # Name checks on the command line to run only those, for example in parallel.
 checks=[c for c in checks if not sys.argv[1:] or c.__name__ in sys.argv[1:]]
 with sync_playwright() as pw:

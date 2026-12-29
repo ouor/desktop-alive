@@ -33,6 +33,36 @@ float flakes(vec2 p,float size,float rate,float rain){
  else d.x+=.085*sin(2.*t+center.y*32.);
  return 1.-smoothstep(.006,.042,length(d));
 }
+// Water on the glass: xy is the surface slope inside a drop, z its coverage.
+vec3 beads(vec2 p,float size,float seed,float wet){
+ vec2 z=p/size,id=floor(z)+seed;
+ float k=hash(id),life=fract(t*(.012+.02*k)+hash(id+17.));
+ float radius=size*(.05+.17*k*k)*smoothstep(0.,.12,life)*(1.-smoothstep(.9,1.,life))*wet;
+ vec2 d=(fract(z)-.28-.44*vec2(hash(id+5.),hash(id+9.)))*size;
+ d.y*=.86;
+ return vec3(d/max(radius,.5),1.)*(1.-smoothstep(radius-.7,radius+.7,length(d)))*step(.42,hash(id+31.))*step(.3,radius);
+}
+vec3 runner(vec2 p,float width,float seed,float wet){
+ float col=floor(p.x/width),k=hash(vec2(col,seed));
+ float s=t/(7.+11.*k)+hash(vec2(col,seed+3.)),turn=mod(floor(s),64.),f=fract(s);
+ if(hash(vec2(col+turn,seed+7.))>.75*wet)return vec3(0.);
+ // Drops hesitate, then slip.
+ float y=-30.+640.*(f+.029*sin(f*31.+6.*k));
+ float path=(col+.24+.52*hash(vec2(col-turn,seed+11.)))*width+4.*sin(p.y*.027+9.*k)+1.7*sin(p.y*.081);
+ float radius=3.4+2.6*k;
+ vec2 d=vec2(p.x-path,p.y-y);
+ float above=max(-d.y,0.);
+ vec2 h=vec2(d.x,d.y<0.?d.y*.55:d.y);
+ vec3 drop=vec3(h/radius,1.)*(1.-smoothstep(radius-.8,radius+.8,length(h)));
+ // A thinning streak, then beads left behind it.
+ float streak=step(d.y,0.)*(1.-smoothstep(20.,120.,above))*(1.-smoothstep(.4,radius*.62,abs(d.x)))*.55;
+ float cell=floor(p.y/15.);
+ vec2 b=vec2(d.x-2.*hash(vec2(cell,col))+1.,(fract(p.y/15.)-.5)*15.);
+ float size=(.7+1.5*hash(vec2(cell,col+5.)))*step(8.,above)*(1.-smoothstep(90.,330.,above));
+ vec3 trail=vec3(b/max(size,.5),1.)*(1.-smoothstep(size-.6,size+.6,length(b)))*step(.2,size);
+ drop=mix(drop,trail,step(drop.z,trail.z));
+ return mix(drop,vec3(d.x/radius,0.,1.)*streak,step(drop.z,streak));
+}
 vec3 carriage(vec2 p){
  float x=mod(p.x+2200.*t,860.);
  float door=1.-smoothstep(100.,121.,abs(x-430.));
@@ -206,6 +236,16 @@ void main(){
    q.x=.044+.65*q.x;
    float water=smoothstep(.876,.907,q.y);
    q.y+=water*.002*sin(p.y*1.87+3.*a+p.x*.03)*movement;
+   vec3 drops=vec3(0.);
+   if(weather.y>.004){
+     float wet=smoothstep(-.1,.8,weather.y)*smoothstep(.004,.1,weather.y);
+     drops=beads(p,15.,3.,wet);
+     vec3 more=beads(p+7.,34.,71.,wet);if(more.z>drops.z)drops=more;
+     more=runner(p,83.,13.,weather.y);if(more.z>drops.z)drops=more;
+     more=runner(p+31.,137.,47.,weather.y);if(more.z>drops.z)drops=more;
+     // Each drop is a small lens showing the view upside down.
+     q-=drops.xy*vec2(.022,.10);
+   }
    vec3 sky=view(oldScene,q);
    if(f>0.) sky=mix(sky,view(newScene,q),f);
    vec2 solar=p-vec2(843.,128.);
@@ -231,15 +271,9 @@ void main(){
      if(rain>.004)fall+=.22*sqrt(rain)*(flakes(p,42.,16.,1.)+.6*flakes(p,64.,13.,1.));
      if(weather.z>.004)fall+=.53*weather.z*(flakes(p,42.,1.9,0.)+.6*flakes(p,64.,2.2,0.));
      sky+=vec3(.8,.9,1.)*fall*(1.-dark);
-     if(rain>.004){
-       float wet=smoothstep(.004,.4,rain);
-       vec2 z=p/vec2(61.,95.);
-       float r=hash(floor(z));
-       vec2 delta=fract(z)-vec2(.17+.66*r,.44+.25*sin(t*(.25+r*.5)+r*43.));
-       float drop=length(delta);
-       sky*=1.-.19*wet*(1.-smoothstep(.03,.055,drop));
-       sky+=vec3(.72,.84,1.)*.39*wet*(1.-smoothstep(.005,.023,length(delta-vec2(.014,.018))));
-     }
+     float rim=smoothstep(.35,1.,length(drops.xy))*drops.z;
+     sky*=1.-.3*rim*smoothstep(-.6,.7,-drops.y);
+     sky+=vec3(.72,.84,1.)*(1.-.6*dark)*drops.z*(.05+.12*max(drops.y,0.)+.42*(1.-smoothstep(.12,.42,length(drops.xy+vec2(.34,.4)))));
    }
    float pane=abs(mod(p.x+18.,428.)-214.);
    float ceiling=(1.-smoothstep(119.,137.,pane))*(1.-smoothstep(3.,10.,abs(p.y-53.)));

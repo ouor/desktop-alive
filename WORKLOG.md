@@ -22,7 +22,7 @@
 |---|---|
 | train.png, city.png, interior.png | 원본 구도, 생성된 시간대별 풍경, 수채화 소품 |
 | bake.py, bake.js | 위 그림의 입자 제거·창문 마스크·전광판 합성을 미리 처리해 wallpaper/assets.js 생성 |
-| wallpaper/assets.js | 로컬 파일에서 WebGL로 읽을 수 있도록 처리된 PNG를 Base64로 내장. 직접 고치지 않는다 |
+| wallpaper/assets.js | 로컬 파일에서 WebGL로 읽을 수 있도록 처리된 PNG를 Base64로 내장. 생성 파일이라 버전 관리에서 제외하며 클론 후 bake.py로 만든다 |
 | wallpaper/scene.js | 창문 마스크, 객실 합성, 카메라, 색과 반사, 시간과 이동, 이벤트, 클릭 영역 |
 | wallpaper/design.css, display.js, index.html | 공통 색·간격·크기, SVG 아이콘과 표시·조작 |
 | wallpaper/panel.js, sensors.js | 날씨·설정·미디어 이벤트, 센서 해석과 로컬 연결 |

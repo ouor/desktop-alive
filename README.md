@@ -1,6 +1,8 @@
 # 한강을 건너는 동안 · Yasiro
 
 ## Wallpaper Engine
+저장소를 클론했다면 먼저 `python bake.py`로 wallpaper/assets.js를 만듭니다. Chrome과 Python 패키지 playwright가 필요합니다. 배포용 ZIP에는 이미 들어 있습니다.
+
 ZIP을 풀고 wallpaper 폴더의 index.html을 Wallpaper Engine 웹 배경화면으로 엽니다. 설정과 미리보기를 함께 불러오려면 wallpaper 폴더 전체를 Wallpaper Engine 설치 폴더 아래 projects/myprojects/yasiro-train 으로 복사하세요. project.json이 yasiro-train 폴더 바로 아래에 있어야 합니다. 브라우저에서는 index.html로 미리 볼 수 있습니다.
 
 - PC 현지 시각에 맞춰 05:45~06:15, 15:45~16:15, 19:45~20:15에 각각 낮, 노을, 밤으로 전환합니다. 창밖 이동 속도는 독립적으로 조절합니다.

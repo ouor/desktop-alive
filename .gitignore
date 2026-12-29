@@ -6,6 +6,7 @@ ref/
 *.zip
 *.mp4
 scene-*.jpg
+wallpaper/assets.js
 check.py
 checkpanel.py
 verify.py

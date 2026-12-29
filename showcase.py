@@ -32,7 +32,7 @@ setup="""async ()=>{
    const weather=[pulse(14,27,2),pulse(17,21),pulse(24,27),pulse(21,24)];
    const code=t<15?0:t<17.5?3:t<21.5?63:t<24.5?45:t<27.5?73:0;
    wx={cloud_cover:weather[0]*100,weather_code:code,temperature_2m:code===73?-3:code===63?4:code===45?1:Math.round(3-4*Math.cos(t*.16))};
-   opt.stats=1;opt.controls=1;
+   opt.stats=1;
    reading={cpu:13+Math.round(3*Math.sin(Math.floor(t))),gpu:16+Math.round(4*Math.sin(Math.floor(t/2))),ram:57,};
    playState({state:t>=7&&t<29||t>=34&&t<46?1:t>=29&&t<34?2:0});
    const [oldScene,newScene,blend]=lighting(new Date(),0);

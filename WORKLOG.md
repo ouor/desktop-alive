@@ -11,12 +11,10 @@
 5. 두 개의 부유식 정보창을 없앴다. 좁힌 창문의 오른쪽 유리 안에 손잡이를 옮기고 벽 상단에 [서울 지하철 전광판 사진](https://v.daum.net/v/ZEnrKuTNCB?f=p)을 참고한 세 줄 LED를 배치했다. 날짜·한 글자 요일·시간·날씨·기온, CPU·GPU·RAM, 음악·재생 제어 순이다. 사용자가 원하지 않은 일정과 하루 진행률은 넣지 않았다. 배터리 표시는 세 줄 개편에서 제외했다.
 6. 원본 좌표 1672×941에서 최종 전광판은 (1248,30) 크기 372×174다. 이전보다 84픽셀 줄이고 창문 오른쪽 끝을 1100에서 1184로 확장했다. 글자 크기는 31 기준을 유지했다. 제목은 한 줄이며 자리보다 길면 2초 멈췄다가 글꼴 픽셀 단위로 흐른다. 대기·일시 정지 상태에서도 자리를 유지한다. 사용률과 기온은 항상 세 자리 폭을 확보해 단위와 아이콘이 움직이지 않으며, 아이콘 크기와 아이콘·값 간격은 design.css의 --icon과 --gap으로 모든 행에 똑같이 적용한다. 같은 크기의 SVG 틀과 동일한 간격을 적용하고, 음악 버튼 자체에 여백을 확보했다.
 7. 서울 중구를 기본으로 시·도와 시·군·구의 두 단계 선택을 지원한다. 지역명은 표시하지 않는다. [공개 좌표](https://github.com/jhseoeo/Korea_District_Coordinates)에서 출발해 군위군, 강원·전북 명칭 및 [인천 신설 지역](https://www.incheon.go.kr/IC01070101)을 반영했다. 전국 17개 그룹, 230개 하위 선택지이며 개편 지역은 근사 좌표다. [Open-Meteo](https://open-meteo.com/en/docs)에서 온도·운량·기상 코드를 받아 비, 눈, 안개, 흐림과 채광에 반영한다.
-8. 초기 자체 CMD·C# 수집기를 배포에서 제외했다. [Libre Hardware Monitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest)의 로컬 웹 서버에서 사용률을 읽는다. [Wallpaper Engine 미디어 통합](https://docs.wallpaperengine.io/en/web/audio/media.html)은 곡명과 상태를 담당한다. 선택 시 [Beefweb](https://www.foobar2000.org/components/view/foo_beefweb)으로 foobar2000에 명령을 전송할 수 있다. 새 배포본에는 별도 실행 파일이 없다.
+8. 초기 자체 CMD·C# 수집기를 배포에서 제외했다. [Libre Hardware Monitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest)의 로컬 웹 서버에서 사용률을 읽는다. [Wallpaper Engine 미디어 통합](https://docs.wallpaperengine.io/en/web/audio/media.html)은 곡명과 상태를 담당한다. Wallpaper Engine에는 재생 제어 기능이 없어 기본으로는 버튼을 숨긴다. Windows 미디어 세션을 부르는 보조 실행 파일도 만들어 봤지만, 서명 없는 exe 실행을 요구하게 되어 넣지 않았다. 선택 시 [Beefweb](https://www.foobar2000.org/components/view/foo_beefweb)으로 foobar2000에 명령을 전송할 수 있다. 새 배포본에는 별도 실행 파일이 없다.
 9. 쇼케이스에서 DEMO 배지와 하단 장면 자막을 제거했다. 최종 영상은 무음 48초, 1280×720, 24fps다. 촬영용 페이지에서만 시간, 날씨, 곡명과 센서값을 시뮬레이션한다. 터널 발췌는 36~43초다.
 
 10. 2026-12-29 전체 검토 후 수정했다. Wallpaper Engine의 FPS 설정을 따르고, WebGL 컨텍스트가 사라져도 설정을 유지한 채 복구한다. RAM에 가상 메모리 수치가 표시되던 문제와 클릭한 손잡이가 한 시간마다 다시 흔들리던 문제를 고쳤다. 비와 눈은 서로 독립적으로 옅어진다. 화면 비율이 달라도 그림을 늘리지 않고 자르며, 세로 화면에서는 인물을 따라가고 전광판을 창문 위쪽에 건다. 빗방울은 크기가 섞여 맺히고 풍경을 굴절시키며 흘러내린다. 그림 처리를 빌드 단계로 옮겨 Chrome 기준 준비 시간이 약 1.07초에서 0.23초로 줄었고 결과 화면은 픽셀 단위로 같다.
-
-11. 재생 버튼은 media/YasiroMedia.exe를 거쳐 Windows 미디어 세션(GlobalSystemMediaTransportControls)을 직접 호출한다. 예전 monitor의 키 입력 방식은 한글 조합을 끊을 수 있어 쓰지 않는다. 플레이어가 지원하지 않는 버튼은 비활성으로 표시한다. 배포 ZIP에는 실행 파일 대신 소스와 build.cmd를 넣는다.
 
 ## 소스와 재생성
 
@@ -31,7 +29,7 @@
 | regions.json, locations.py | 지역 목록 원자료, 선택지 및 기본값 생성 |
 | wallpaper/project.json, locations.js | Wallpaper Engine 설정과 지역별 기본 좌표 |
 | wallpaper/NeoDunggeunmoPro.woff, OFL.txt | 설치된 네오둥근모 Pro를 변환한 웹 폰트와 라이선스 |
-| media/YasiroMedia.cs, build.cmd | 재생 버튼용 보조 프로그램 소스와 빌드 |
+| deploy.py | Wallpaper Engine의 myprojects/yasiro-train으로 복사. 링크 폴더는 목록에 나타나지 않아 실제로 복사한다 |
 | package_wallpaper.py | 허용한 월페이퍼 파일과 README만 ZIP으로 묶고 무결성 검사 |
 
 프로젝트 폴더에서 Python 3.11, Chrome, playwright, numpy, opencv-python, av를 사용한다. 대소문자를 포함한 실제 파일명은 저장소를 기준으로 한다.
@@ -43,8 +41,6 @@
     python checklocation.py
     python check_integrations.py
     python check_regressions.py
-    media\build.cmd
-    python check_media.py
     python showcase.py
     python video_check.py
     python clip.py

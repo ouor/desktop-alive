@@ -87,7 +87,7 @@
       },
       "music": {
         "order": 26,
-        "text": "음악 및 재생 제어",
+        "text": "음악 곡명",
         "type": "bool",
         "value": true
       },
@@ -1280,20 +1280,16 @@
       "controls": {
         "order": 33,
         "type": "combo",
-        "value": "2",
-        "text": "재생 제어 연결",
+        "value": "0",
+        "text": "재생 버튼",
         "options": [
           {
-            "label": "Windows 미디어 · YasiroMedia",
-            "value": "2"
+            "label": "사용 안 함",
+            "value": "0"
           },
           {
             "label": "foobar2000 · Beefweb",
             "value": "1"
-          },
-          {
-            "label": "곡명과 상태만 표시",
-            "value": "0"
           }
         ]
       },
@@ -1305,5 +1301,10 @@
         "condition": "stats.value"
       }
     }
-  }
+  },
+  "contentrating": "Everyone",
+  "tags": [
+    "Anime"
+  ],
+  "visibility": "private"
 }

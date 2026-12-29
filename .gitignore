@@ -4,7 +4,6 @@ checks/
 monitor/
 ref/
 *.zip
-media/*.exe
 *.mp4
 scene-*.jpg
 wallpaper/assets.js

@@ -6,5 +6,3 @@
 *.webp binary
 *.jpg binary
 *.woff binary
-*.cmd text eol=crlf
-*.cs text eol=lf

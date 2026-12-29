@@ -31,7 +31,7 @@ svg{fill:currentColor;filter:drop-shadow(0 0 .055em currentColor)}
 button{font:inherit;display:grid;place-items:center;padding:0;border:none;color:var(--red);background:none;flex:none;width:1.18em;height:1.16em;min-width:0;overflow:visible;cursor:pointer}
 button:hover,button:focus-visible,button:active{color:var(--amber)}
 button:active{transform:translateY(.035em)}
-button:disabled{opacity:.38;cursor:default}
+button[hidden]{display:none}
 button i{font-size:.95em}
 #board.failed button{animation:signal .35s 2}
 @keyframes signal{50%{opacity:.1}}

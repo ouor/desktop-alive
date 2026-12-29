@@ -52,25 +52,20 @@ function panel(){
   const n=reading?.[id];el(id).textContent=Number.isFinite(n)&&n>=0&&n<=100?n+'%':'--%';
  }
  const hasSong=(playing||paused)&&track.title&&!['video','image'].includes(track.contentType);
- showTitle(hasSong?track.title:'재생 대기');
  el('title').title=hasSong?track.title:'';
  icon('note','note');icon('mark',playing?'pause':'play');icon('skip','next');
+ // Wallpaper Engine cannot control players, so buttons exist only with a connection chosen.
+ const active=opt.controls===1;
  for(const key of ['toggle','next']){
-  const active=opt.controls===1||opt.controls===2&&mediaToken&&mediaCan[key]!==false;
-  el(key).title=active?(key==='next'?'다음 곡':playing?'일시 정지':'재생'):opt.controls===2&&mediaToken?'지금 플레이어가 지원하지 않습니다':'';
-  el(key).disabled=!active;
+  el(key).title=key==='next'?'다음 곡':playing?'일시 정지':'재생';
+  el(key).hidden=!active;
  }
+ showTitle(hasSong?track.title:'재생 대기');
 }
 async function transport(action){
  try{
-  if(opt.controls===1){
-   const command=action==='next'?'next':'play-pause';
-   await fetch('http://127.0.0.1:8880/api/player/'+command,{method:'POST',mode:'no-cors',credentials:'omit'});
-   return;
-  }
-  if(opt.controls!==2||!mediaToken)return;
-  const r=await fetch('http://127.0.0.1:47836/'+action,{method:'POST',headers:{'X-Yasiro':mediaToken},credentials:'omit',redirect:'error'});
-  if(!r.ok)throw Error();
+  const command=action==='next'?'next':'play-pause';
+  await fetch('http://127.0.0.1:8880/api/player/'+command,{method:'POST',mode:'no-cors',credentials:'omit'});
  }catch{
   el('board').classList.add('failed');
   setTimeout(()=>el('board').classList.remove('failed'),800);

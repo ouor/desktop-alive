@@ -26,7 +26,7 @@ function parseSensors(root){
  visit(root);
  return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,v===null?null:Math.round(v)]));
 }
-let mediaToken=null,mediaCan={},pollTimer,pollVersion=0;
+let pollTimer,pollVersion=0;
 async function localJSON(url){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3000);
  try{
@@ -38,13 +38,9 @@ async function poll(){
  clearTimeout(pollTimer);
  const version=++pollVersion;
  const port=opt.sensorport;
- const [data,media]=await Promise.all([
-  opt.stats&&Number.isInteger(port)&&port>=1&&port<=65535?localJSON('http://127.0.0.1:'+port+'/data.json'):null,
-  opt.music&&opt.controls===2?localJSON('http://127.0.0.1:47836/status'):null
- ]);
+ const data=opt.stats&&Number.isInteger(port)&&port>=1&&port<=65535?await localJSON('http://127.0.0.1:'+port+'/data.json'):null;
  if(version!==pollVersion)return;
  reading=data?parseSensors(data):null;
- mediaToken=media?.token||null;mediaCan=media||{};
  panel();
- if(opt.stats||opt.controls===2)pollTimer=setTimeout(poll,data||media?4000:15000);
+ if(opt.stats)pollTimer=setTimeout(poll,data?4000:15000);
 }

@@ -7,7 +7,7 @@ archive=root/'yasiro-wallpaper.zip'
 with ZipFile(archive,'w',ZIP_DEFLATED) as z:
  for name in files:
   z.write(root/'wallpaper'/name,'wallpaper/'+name)
- for name in ['README.md','media/YasiroMedia.cs','media/build.cmd']:z.write(root/name,name)
+ z.write(root/'README.md','README.md')
 with ZipFile(archive) as z:
  assert z.testzip() is None
  print(z.namelist())

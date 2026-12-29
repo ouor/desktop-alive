@@ -28,15 +28,33 @@ Wallpaper Engine 목록에 **한강을 건너는 동안**이 나타납니다.
 
 ## 설정
 
-| 원하는 것 | 하는 법 |
-|---|---|
-| 우리 동네 날씨 | `날씨 · 시·도` → `날씨 · 시·군·구` |
-| 노을이나 밤으로 고정 | `시간대` |
-| 듣는 곡 제목 | Wallpaper Engine 일반 설정에서 미디어 통합 켜기 |
-| CPU · GPU · RAM | [Libre Hardware Monitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest) 실행 → Options → Remote Web Server → Run ¹ |
-| 재생 · 다음 곡 버튼 | foobar2000에 [Beefweb](https://www.foobar2000.org/components/view/foo_beefweb) 설치 → `재생 버튼` |
+Wallpaper Engine에서 이 배경화면을 고르면 오른쪽에 나옵니다.
 
-¹ Windows 방화벽이 물으면 허용하지 마세요. 허용하면 같은 네트워크의 다른 기기도 PC 정보를 볼 수 있습니다.
+### 우리 동네 날씨
+
+| 고르면 | 창밖이 바뀝니다 |
+|:-:|:-:|
+| <img src="docs/setup/weather.webp" width="378" height="120"> | <img src="docs/setup/weather-done.webp" width="400" height="228"> |
+
+### CPU · GPU · RAM
+
+[Libre Hardware Monitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest)를 받아 실행합니다.
+
+| 순서대로 누르면 | 전광판에 나옵니다 |
+|:-:|:-:|
+| <img src="docs/setup/monitor.webp" width="366" height="422"> | <img src="docs/setup/monitor-done.webp" width="400" height="190"> |
+
+> [!WARNING]
+> Windows 방화벽이 물으면 **취소**를 누르세요. 허용하면 같은 네트워크의 다른 기기도 PC 정보를 볼 수 있습니다.
+
+### 그 밖에
+
+| | |
+|---|---|
+| 노을이나 밤으로 고정 | <img src="docs/setup/time.webp" width="378" height="40"> |
+| 방송 알림 끄기 | <img src="docs/setup/stream.webp" width="378" height="40"> |
+| foobar2000 재생 버튼 | [Beefweb](https://www.foobar2000.org/components/view/foo_beefweb) 설치 후 `foobar2000 · Beefweb` 선택<br><img src="docs/setup/buttons.webp" width="378" height="40"> |
+| 듣는 곡 제목 | Wallpaper Engine 일반 설정에서 미디어 통합 켜기 |
 
 ## 크레딧
 

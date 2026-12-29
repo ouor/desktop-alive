@@ -1,4 +1,4 @@
-# 한강을 건너는 동안 · 야시로
+# 한강을 건너는 동안 - 야시로
 
 ![](docs/showcase.webp)
 
@@ -34,7 +34,7 @@ Wallpaper Engine에서 이 배경화면을 고르면 오른쪽에 나옵니다.
 |:-:|:-:|
 | <img src="docs/setup/weather.webp" width="378" height="120"> | <img src="docs/setup/weather-done.webp" width="400" height="228"> |
 
-### CPU · GPU · RAM
+### CPU, GPU, RAM
 
 [Libre Hardware Monitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest)를 받아 실행합니다.
 
@@ -51,7 +51,7 @@ Wallpaper Engine에서 이 배경화면을 고르면 오른쪽에 나옵니다.
 |---|---|
 | 노을이나 밤으로 고정 | <img src="docs/setup/time.webp" width="378" height="40"> |
 | 방송 알림 끄기 | <img src="docs/setup/stream.webp" width="378" height="40"> |
-| foobar2000 재생 버튼 | [Beefweb](https://www.foobar2000.org/components/view/foo_beefweb) 설치 후 `foobar2000 · Beefweb` 선택<br><img src="docs/setup/buttons.webp" width="378" height="40"> |
+| foobar2000 재생 버튼 | [Beefweb](https://www.foobar2000.org/components/view/foo_beefweb) 설치 후 Beefweb 항목 선택<br><img src="docs/setup/buttons.webp" width="378" height="40"> |
 | 듣는 곡 제목 | Wallpaper Engine 일반 설정에서 미디어 통합 켜기 |
 
 <details>
@@ -71,7 +71,7 @@ python tools/deploy.py
 
 ## 크레딧
 
-- 날씨 [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) · 고른 지역의 좌표만 보냅니다
+- 날씨 [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), 고른 지역의 좌표만 보냅니다
 - 지역 좌표 [Korea_District_Coordinates](https://github.com/jhseoeo/Korea_District_Coordinates)
 - 글꼴 NeoDunggeunmo Pro ([SIL OFL](wallpaper/OFL.txt))
 - 전광판 참고 [서울경제](https://v.daum.net/v/ZEnrKuTNCB?f=p)

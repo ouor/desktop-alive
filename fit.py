@@ -8,7 +8,7 @@ with sync_playwright() as pw:
  p.add_init_script("window.requestAnimationFrame=f=>window.frame=f; window.setInterval=()=>0;")
  p.goto(Path('wallpaper/index.html').resolve().as_uri())
  p.wait_for_selector('canvas[data-ready]',timeout=8000)
- p.evaluate("document.fonts.load('31px Neo')")
+ p.evaluate("fpsLimit=Infinity;document.fonts.load('31px Neo')")
  for w in [1672,1920,1280,800]:
   p.set_viewport_size({'width':w,'height':round(w*941/1672)})
   for i in [0,1,2]:

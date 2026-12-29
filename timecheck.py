@@ -11,6 +11,7 @@ with sync_playwright() as pw:
  const LocalDate=Date;window.Date=class extends LocalDate{constructor(){super(2026,11,29,0,window.minute||0)}};""")
  page.goto(Path('wallpaper/index.html').resolve().as_uri())
  page.wait_for_selector('canvas[data-ready]',timeout=9000)
+ page.evaluate('fpsLimit=Infinity')
  page.add_style_tag(content='aside{transition:none!important}')
  def render(minute,travel):
   clock=page.evaluate("""([m,x])=>{window.minute=m;opt.weather=0;panel();nextFrame(0);gl.uniform1f(loc('travel'),x);gl.drawArrays(gl.TRIANGLES,0,3);return el('time').textContent}""",[minute,travel])

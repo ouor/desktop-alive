@@ -408,10 +408,19 @@ async function start(){
    const uniforms={blend,travel,t:elapsed,oldScene:from,newScene:to,movement:opt.motion/100,paper:opt.paper/100,...eventsAt(elapsed)};
    for(const k in uniforms)gl.uniform1f(loc(k),uniforms[k]);
    gl.drawArrays(gl.TRIANGLES,0,3);
-   requestAnimationFrame(draw);
    if(!canvas.dataset.ready)canvas.dataset.ready='true';
  }
- draw(last);
+ let tick=last,due=0;
+ function loop(now){
+  requestAnimationFrame(loop);
+  const interval=1000/fpsLimit;
+  due+=Math.max(0,now-tick);tick=now;
+  // Allow 1 ms of jitter so a limit equal to the refresh rate keeps every frame.
+  if(due<interval-1)return;
+  due=due<interval?0:due%interval;
+  draw(now);
+ }
+ draw(last);requestAnimationFrame(loop);
 }
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 start();

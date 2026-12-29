@@ -12,6 +12,7 @@ with sync_playwright() as pw:
  p.add_init_script("window.requestAnimationFrame=f=>window.frame=f")
  p.goto(Path('wallpaper/index.html').resolve().as_uri())
  p.wait_for_selector('canvas[data-ready]')
+ p.evaluate('fpsLimit=Infinity')
  def apply(props):
   return p.evaluate("props=>{wallpaperPropertyListener.applyUserProperties(props);return opt.coords}",{k:dict(value=v) for k,v in props.items()})
  for region in opts['province']['options']:

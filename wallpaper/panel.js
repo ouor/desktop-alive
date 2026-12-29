@@ -3,6 +3,8 @@ const el=id=>document.getElementById(id);
 const opt={trainspeed:100,motion:100,paper:60,clockmode:2,scene:0,showdate:1,weather:1,province:'seoul',coords:districtDefaults.seoul,music:1,stats:1,controls:0,sensorport:8085,events:1,doze:1,phone:1,seasons:1,interactive:1};
 const districts={...districtDefaults};
 let paused=false;
+// Wallpaper Engine only reports the user's FPS setting; scene.js has to apply it.
+let fpsLimit=60;
 let wx=null,reading=null,battery=null,track={},playing=false,timeline=null,requestId=0,weatherTimer;
 const conditions={0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'안개'};
 function describe(code){
@@ -30,7 +32,9 @@ async function updateWeather(){
  }catch(e){delay=300000;if(id===requestId&&wx&&Date.now()-wx.received>3600000)wx=null}
  finally{clearTimeout(timer);if(id===requestId)weatherTimer=setTimeout(updateWeather,delay)}
 }
-window.wallpaperPropertyListener={applyUserProperties(props){
+window.wallpaperPropertyListener={applyGeneralProperties(props){
+ if(props.fps>0)fpsLimit=props.fps;
+},applyUserProperties(props){
  const connection=[opt.sensorport,opt.stats,opt.controls,opt.music].join();
  const old=opt.coords+'|'+opt.weather;
  for(const key of Object.keys(districts)){

@@ -10,7 +10,19 @@ def fps(page):
   n=page.evaluate("""([hz,limit])=>{wallpaperPropertyListener.applyGeneralProperties({fps:limit});draws=0;
    for(let i=0;i<hz*10;i++)frame(now+=1000/hz);return draws/10}""",[hz,limit])
   assert abs(n-expected)<=1,(hz,limit,n)
-checks=[fps]
+def context(page):
+ """A lost WebGL context comes back with the same picture and settings."""
+ grab="()=>{frame(0);const a=new Uint8Array(4*canvas.width*canvas.height);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,a);return Array.from(a)}"
+ page.evaluate("fpsLimit=Infinity;opt.scene=2;panel()")
+ before=page.evaluate(grab)
+ page.evaluate("""async()=>{const x=gl.getExtension('WEBGL_lose_context');
+  x.loseContext();await new Promise(f=>setTimeout(f,200));frame(0);
+  const back=new Promise(f=>canvas.addEventListener('webglcontextrestored',f));x.restoreContext();
+  await Promise.race([back,new Promise((_,f)=>setTimeout(()=>f(Error('not restored')),3000))])}""")
+ after=page.evaluate(grab)
+ assert len(set(before))>50 and before==after
+ assert page.evaluate('opt.scene')==2 and page.evaluate('gl.getError()')==0
+checks=[fps,context]
 with sync_playwright() as pw:
  b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
  for check in checks:

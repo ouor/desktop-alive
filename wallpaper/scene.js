@@ -7,12 +7,12 @@ function shader(type,source){
  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
  return s;
 }
-const program=gl.createProgram();
-gl.attachShader(program,shader(gl.VERTEX_SHADER,`
+let program;
+const vertexSource=`
 attribute vec2 p;
 varying vec2 uv;
-void main(){uv=vec2(.5+.5*p.x,.5-.5*p.y);gl_Position=vec4(p,0.,1.);}`));
-gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
+void main(){uv=vec2(.5+.5*p.x,.5-.5*p.y);gl_Position=vec4(p,0.,1.);}`;
+const fragmentSource=`
 precision highp float;
 varying vec2 uv;
 uniform sampler2D train,city,grain,strap;
@@ -258,16 +258,23 @@ void main(){
  float edge=min(border.x,border.y)+.024*cloud+.002*fine;
  c=mix(c,vec3(1.,.982,.952),wash*.63*(1.-smoothstep(-.005,.015,edge)));
  gl_FragColor=vec4(c,1.);
-}`));
-gl.linkProgram(program);
-if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
-gl.useProgram(program);
+}`;
 const locations=new Map();
 function loc(k){if(!locations.has(k))locations.set(k,gl.getUniformLocation(program,k));return locations.get(k);}
-const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
-gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-const attr=gl.getAttribLocation(program,'p');
-gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0);
+// Everything the GPU holds. Runs again after a driver reset drops the context.
+function build(layers){
+ program=gl.createProgram();locations.clear();
+ gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));
+ gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const attr=gl.getAttribLocation(program,'p');
+ gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0);
+ ['train','city','grain','strap'].forEach((name,i)=>texture(name,i,layers[name],name==='grain'));
+}
 function texture(name,i,img,repeat=false){
  gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
  for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);
@@ -370,17 +377,18 @@ async function start(){
  ctx.restore();
  ctx.fillStyle='#000';ctx.globalCompositeOperation='destination-out';
  ctx.fill(new Path2D('M262 17 H1125 Q1184 18 1184 78 V434 Q1184 495 1123 495 H1036 Q1025 444 1005 433 L986 408 L981 401 Q998 407 993 381 Q989 373 972 382 Q994 357 951 310 Q925 248 890 224 Q863 181 846 211 Q809 208 777 241 Q732 240 749 281 Q721 360 747 386 L751 386 Q752 409 770 421 L770 430 L753 436 L759 456 L767 455 L748 495 H262 Q202 495 202 435 V78 Q202 17 262 17 Z M748 317 Q729 367 748 383 Z'));
- texture('train',0,layer);texture('city',1,soften(city));
- layer.width=348;layer.height=464;ctx.scale(2,2);
- ctx.imageSmoothingQuality='high';
- ctx.drawImage(fittings,34,46,425,710,26,-12,122,204);
- texture('strap',3,layer);
- layer.width=layer.height=1024;
- const data=ctx.createImageData(1024,1024);
+ const strap=document.createElement('canvas'),pen=strap.getContext('2d');
+ strap.width=348;strap.height=464;pen.scale(2,2);
+ pen.imageSmoothingQuality='high';
+ pen.drawImage(fittings,34,46,425,710,26,-12,122,204);
+ const data=new ImageData(1024,1024);
  let seed=847;
  for(let i=0;i<data.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data.data[i]=seed>>>24;data.data[i+3]=255;}
- ctx.putImageData(data,0,0);texture('grain',2,layer,true);
- resize();window.onresize=resize;
+ const layers={train:layer,city:soften(city),grain:data,strap};
+ build(layers);resize();window.onresize=resize;
+ // Without preventDefault the browser never sends the restored event.
+ canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
+ canvas.addEventListener('webglcontextrestored',()=>{build(layers);resize()});
  let last=performance.now(),elapsed=0,travel=0;
  const climate=[0,0,0,0];
  const taps=[-10,-10,-10];
@@ -392,6 +400,7 @@ async function start(){
   });
  };
  function draw(now){
+   if(gl.isContextLost())return;
    const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
    elapsed=(elapsed+dt)%3600;
    travel=(travel+dt*.016*Math.max(0,opt.trainspeed)/100)%.91;
@@ -422,5 +431,4 @@ async function start(){
  }
  draw(last);requestAnimationFrame(loop);
 }
-canvas.addEventListener('webglcontextrestored',()=>location.reload());
 start();

@@ -14,17 +14,10 @@
 
 ## 설치
 
-Python, Chrome이 필요합니다.
-
-```
-git clone -b yasiro https://github.com/ouor/desktop-alive
-cd desktop-alive
-pip install playwright
-python tools/bake.py
-python tools/deploy.py
-```
-
-Wallpaper Engine 목록에 **한강을 건너는 동안**이 나타납니다.
+1. **[yasiro-train.zip](https://github.com/ouor/desktop-alive/releases/download/yasiro-v1.0/yasiro-train.zip)**을 받아 압축을 풉니다.
+2. Steam 라이브러리에서 **Wallpaper Engine** 우클릭 → **관리** → **로컬 파일 보기**
+3. 열린 폴더의 `projects` → `myprojects`에 `yasiro-train` 폴더를 넣습니다.
+4. Wallpaper Engine **설치됨** 탭에서 **한강을 건너는 동안**을 고릅니다. 안 보이면 Wallpaper Engine을 다시 켭니다.
 
 ## 설정
 
@@ -55,6 +48,21 @@ Wallpaper Engine에서 이 배경화면을 고르면 오른쪽에 나옵니다.
 | 방송 알림 끄기 | <img src="docs/setup/stream.webp" width="378" height="40"> |
 | foobar2000 재생 버튼 | [Beefweb](https://www.foobar2000.org/components/view/foo_beefweb) 설치 후 `foobar2000 · Beefweb` 선택<br><img src="docs/setup/buttons.webp" width="378" height="40"> |
 | 듣는 곡 제목 | Wallpaper Engine 일반 설정에서 미디어 통합 켜기 |
+
+<details>
+<summary>직접 빌드</summary>
+
+Python, Chrome이 필요합니다.
+
+```
+git clone -b yasiro https://github.com/ouor/desktop-alive
+cd desktop-alive
+pip install playwright
+python tools/bake.py
+python tools/deploy.py
+```
+
+</details>
 
 ## 크레딧
 

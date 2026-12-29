@@ -5,7 +5,7 @@ const districts={...districtDefaults};
 let paused=false;
 // Wallpaper Engine only reports the user's FPS setting; scene.js has to apply it.
 let fpsLimit=60;
-let wx=null,reading=null,battery=null,track={},playing=false,timeline=null,requestId=0,weatherTimer;
+let wx=null,reading=null,track={},playing=false,requestId=0,weatherTimer;
 const conditions={0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'안개'};
 function describe(code){
  return conditions[code]|| (code>=95?'뇌우':code>=85||code>=71&&code<=77?'눈':code>=80?'소나기':code>=51?'비':'');
@@ -51,16 +51,12 @@ window.wallpaperPropertyListener={applyGeneralProperties(props){
  panel();
 }};
 function register(){
- window.wallpaperRegisterMediaPropertiesListener?.(e=>{track=e;timeline=null;panel()});
+ window.wallpaperRegisterMediaPropertiesListener?.(e=>{track=e;panel()});
  window.wallpaperRegisterMediaPlaybackListener?.(e=>{
-  const now=performance.now();
-  if(timeline){if(playing)timeline.position+=(now-timeline.at)/1000;timeline.at=now}
   playing=e.state===1;paused=e.state===2;
-  if(!playing&&!paused)timeline=null;
   panel();
  });
- window.wallpaperRegisterMediaTimelineListener?.(e=>{timeline={position:e.position,duration:e.duration,at:performance.now()};panel()});
- window.wallpaperRegisterMediaStatusListener?.(e=>{if(!e.enabled){track={};playing=paused=false;timeline=null;panel()}});
+ window.wallpaperRegisterMediaStatusListener?.(e=>{if(!e.enabled){track={};playing=paused=false;panel()}});
 }
 window.addEventListener('load',()=>{
  register();panel();setInterval(panel,1000);

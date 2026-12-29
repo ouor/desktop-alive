@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  for w in [1672,1920,1280,800]:
   p.set_viewport_size({'width':w,'height':round(w*941/1672)})
   for i in [0,1,2]:
-   print(w,i,p.evaluate("""i=>{
+   gaps,upper,lower=p.evaluate("""i=>{
     resize();opt.scene=3;frame(0);
     reading={cpu:[37,100,1][i],gpu:[12,100,9][i],ram:[55,100,7][i]};
     wx={weather_code:0,temperature_2m:[-4,-17,28][i],cloud_cover:0};
@@ -25,7 +25,9 @@ with sync_playwright() as pw:
      if(a.left<b.left||a.top<b.top||a.right>b.right||a.bottom>b.bottom)throw Error('clipping');
     }
     return [gaps,mid('gpu')-mid('time'),mid('title')-mid('gpu')];
-   }""",i))
+   }""",i)
+   print(w,i,gaps,upper,lower)
+   assert max(gaps)-min(gaps)<.05 and abs(upper-lower)<.05
    if w==1672 and i==0:p.screenshot(path='checks/wide.png')
    p.locator('#board').screenshot(path=f'checks/sign{w}-{i}.png')
  b.close()

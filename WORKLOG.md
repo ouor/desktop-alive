@@ -14,12 +14,15 @@
 8. 초기 자체 CMD·C# 수집기를 배포에서 제외했다. [Libre Hardware Monitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest)의 로컬 웹 서버에서 사용률을 읽는다. [Wallpaper Engine 미디어 통합](https://docs.wallpaperengine.io/en/web/audio/media.html)은 곡명과 상태를 담당한다. 기본 재생 제어는 표시 전용이다. 선택 시 [Beefweb](https://www.foobar2000.org/components/view/foo_beefweb)으로 foobar2000에 명령을 전송할 수 있다. 구버전 사용자를 위한 로컬 호환 설정은 별도 선택이다. 새 배포본에는 별도 실행 파일이 없다.
 9. 쇼케이스에서 DEMO 배지와 하단 장면 자막을 제거했다. 최종 영상은 무음 48초, 1280×720, 24fps다. 촬영용 페이지에서만 시간, 날씨, 곡명과 센서값을 시뮬레이션한다. 터널 발췌는 36~43초다.
 
+10. 2026-12-29 전체 검토 후 수정했다. Wallpaper Engine의 FPS 설정을 따르고, WebGL 컨텍스트가 사라져도 설정을 유지한 채 복구한다. RAM에 가상 메모리 수치가 표시되던 문제와 클릭한 손잡이가 한 시간마다 다시 흔들리던 문제를 고쳤다. 비와 눈은 서로 독립적으로 옅어진다. 화면 비율이 달라도 그림을 늘리지 않고 자르며, 세로 화면에서는 인물을 따라가고 전광판을 창문 위쪽에 건다. 빗방울은 크기가 섞여 맺히고 풍경을 굴절시키며 흘러내린다. 그림 처리를 빌드 단계로 옮겨 Chrome 기준 준비 시간이 약 1.07초에서 0.23초로 줄었고 결과 화면은 픽셀 단위로 같다.
+
 ## 소스와 재생성
 
 | 파일 | 역할 |
 |---|---|
 | train.png, city.png, interior.png | 원본 구도, 생성된 시간대별 풍경, 수채화 소품 |
-| wallpaper/assets.js, fittings.js | 로컬 파일에서 WebGL로 읽을 수 있도록 PNG를 Base64로 내장 |
+| bake.py, bake.js | 위 그림의 입자 제거·창문 마스크·전광판 합성을 미리 처리해 wallpaper/assets.js 생성 |
+| wallpaper/assets.js | 로컬 파일에서 WebGL로 읽을 수 있도록 처리된 PNG를 Base64로 내장. 직접 고치지 않는다 |
 | wallpaper/scene.js | 창문 마스크, 객실 합성, 카메라, 색과 반사, 시간과 이동, 이벤트, 클릭 영역 |
 | wallpaper/design.css, display.js, index.html | 공통 색·간격·크기, SVG 아이콘과 표시·조작 |
 | wallpaper/panel.js, sensors.js | 날씨·설정·미디어 이벤트, 센서 해석과 로컬 연결 |
@@ -36,12 +39,13 @@
     python timecheck.py
     python checklocation.py
     python check_integrations.py
+    python check_regressions.py
     python showcase.py
     python video_check.py
     python clip.py
     python package_wallpaper.py
 
-지역 목록이 바뀔 때만 locations.py를 실행한다. 그림 교체 시 원본 PNG와 해당 JS의 내장 데이터를 함께 갱신한다. 창문이나 전광판 배치를 바꾸면 scene.js의 합성 좌표·클릭 좌표·셰이더·HTML 배치와 쇼케이스 구도를 함께 확인한다. 원본 참고 영상과 작업용 임시 캡처, 이전 monitor 폴더, 렌더링한 MP4와 ZIP은 버전 관리에서 제외한다. 원본 영상은 실행이나 재렌더링에 필요하지 않다.
+지역 목록이 바뀔 때만 locations.py를 실행한다. 그림을 교체하면 bake.py를 실행한다. check_regressions.py는 검사 이름을 인자로 주면 그것만 실행한다. 창문이나 전광판 배치를 바꾸면 scene.js의 합성 좌표·클릭 좌표·셰이더·HTML 배치와 쇼케이스 구도를 함께 확인한다. 원본 참고 영상과 작업용 임시 캡처, 이전 monitor 폴더, 렌더링한 MP4와 ZIP은 버전 관리에서 제외한다. 원본 영상은 실행이나 재렌더링에 필요하지 않다.
 
 ## 검증 결과와 한계
 
@@ -49,5 +53,6 @@
 - 자정·정오·18시 장면에서 반복 지점 전후의 도시 이동 방향을 비교했다. 세 경우 모두 왼쪽으로 이어졌고 WebGL 오류가 없었다.
 - 230개 하위 선택지의 좌표 반영을 확인했다. 경기도 고양시로 보낸 실제 날씨 요청이 HTTP 200을 반환했다. 서울로 돌아왔을 때 앞서 선택한 강남구 값이 유지됐다.
 - Libre Hardware Monitor의 모의 JSON에서 CPU 15%, GPU 9%, RAM 55%를 추출했다. GPU 메모리와 CPU 개별 코어를 전체 사용률에서 제외했다. 모의 재생 서버에서 두 버튼의 POST 경로를 확인했다. 실제 재생 프로그램에는 명령을 보내지 않았다.
-- 실제 Wallpaper Engine의 설정 UI, Libre Hardware Monitor 실기 연결 및 foobar2000 재생 전환은 미검증이다. 이전 자체 보조 프로그램으로 확인했던 실측값은 현재 연동 검증에 포함하지 않는다. 포트, 로컬 접근 정책, 센서 이름과 플레이어에 따라 표시가 달라질 수 있다.
+- check_regressions.py로 FPS 제한, 컨텍스트 복구, 비·눈 전환, 8개 화면 크기의 비율과 전광판 위치, 손잡이 클릭을 검사했다.
+- 실제 Wallpaper Engine의 설정 UI와 FPS 전달, Libre Hardware Monitor 실기 연결 및 foobar2000 재생 전환은 미검증이다. 이전 자체 보조 프로그램으로 확인했던 실측값은 현재 연동 검증에 포함하지 않는다. 포트, 로컬 접근 정책, 센서 이름과 플레이어에 따라 표시가 달라질 수 있다.
 - 영상 전체 1152프레임과 터널 영상 168프레임을 디코딩했고 장면별 표본으로 자막 제거를 확인했다. ZIP에는 CMD, EXE, C# 소스나 개발용 테스트가 포함되지 않는다.

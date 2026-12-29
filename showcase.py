@@ -14,8 +14,7 @@ fps=opts.fps
 init="""window.requestAnimationFrame=()=>0;
 window.setInterval=()=>0;
 window.wallpaperRegisterMediaPropertiesListener=f=>window.mediaInfo=f;
-window.wallpaperRegisterMediaPlaybackListener=f=>window.playState=f;
-window.wallpaperRegisterMediaTimelineListener=f=>window.trackTime=f;"""
+window.wallpaperRegisterMediaPlaybackListener=f=>window.playState=f;"""
 setup="""async ()=>{
  await document.fonts.load('20px Neo');
  clearTimeout(weatherTimer); opt.stats=0;
@@ -36,7 +35,6 @@ setup="""async ()=>{
    opt.stats=1;opt.controls=1;
    reading={cpu:13+Math.round(3*Math.sin(Math.floor(t))),gpu:16+Math.round(4*Math.sin(Math.floor(t/2))),ram:57,};
    playState({state:t>=7&&t<29||t>=34&&t<46?1:t>=29&&t<34?2:0});
-   trackTime({position:Math.floor(70+Math.min(t,29)+Math.max(0,t-34)),duration:207});
    const [oldScene,newScene,blend]=lighting(new Date(),0);
    const night=(oldScene===1?1-blend:0)+(newScene===1?blend:0);
    const ev=eventsAt(t);

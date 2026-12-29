@@ -95,6 +95,12 @@ def stream(page):
  assert song()=='방송 시작 · 제목'
  page.evaluate("showStream({live:true,title:'제목'})");tick(40)
  assert song()=='노래','the notice leaves'
+ at=lambda live,time:page.evaluate("([live,time])=>showStream({live,title:'제목',checkedAt:`2026-01-01T10:${time}:00.000Z`})",[live,time])
+ at(False,'01');at(True,'04');tick(40)
+ at(False,'02');assert page.evaluate('stream.live'),'an older answer is ignored'
+ at(True,'04');tick(1);assert song()=='노래','the same start is not announced again'
+ at(False,'06');assert not page.evaluate('stream.live'),'a newer answer counts'
+ at(True,'05');tick(1);assert not page.evaluate('stream.live') and song()=='노래','an ended stream stays off'
  page.evaluate("wallpaperPropertyListener.applyUserProperties({stream:{value:false}})")
  assert page.evaluate('stream') is None
 checks=[fps,context,precipitation,proportions,taps,readings,title,stream]

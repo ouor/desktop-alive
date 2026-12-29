@@ -28,7 +28,9 @@ async function updateStream(){
 }
 function showStream(now){
  const text=v=>typeof v==='string'?v.replace(/\s+/g,' ').trim():'';
- const next={live:now.live,title:text(now.title),category:text(now.category),received:Date.now()},before=stream;
+ const next={live:now.live,title:text(now.title),category:text(now.category),checked:Date.parse(now.checkedAt),received:Date.now()},before=stream;
+ // Each relay location keeps its own copy for a few minutes, so an answer can be older than the last one.
+ if(before&&next.checked<before.checked)return;
  stream=next;
  if(!before||['live','title','category'].some(k=>before[k]!==next[k]))posterStale=true;
  if(before&&!before.live&&next.live){notice={text:'방송 시작'+(next.title?' · '+next.title:''),age:0};panel()}

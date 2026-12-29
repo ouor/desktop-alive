@@ -18,7 +18,7 @@ ZIP을 풀고 wallpaper 폴더의 index.html을 Wallpaper Engine 웹 배경화�
 배포본에는 별도의 실행 파일이나 CMD가 없습니다. 사용률이 필요하면 다음과 같이 연결합니다.
 
 1. [Libre Hardware Monitor 공식 릴리스](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest)를 받아 실행합니다.
-2. Options → Remote Web Server에서 로컬 컴퓨터에만 연결되도록 주소를 127.0.0.1로 지정하고 Run을 켭니다. 외부 네트워크 공개나 공유기 포트 개방은 필요하지 않습니다. 로컬 한정 설정이 불가능하면 네트워크 공개 범위를 확인한 후 사용하세요.
+2. Options → Remote Web Server → Run을 켭니다. 주소는 기본값(0.0.0.0)으로 둡니다. 0.9.6에는 127.0.0.1 선택지가 없고, 다른 특정 주소를 고르면 배경화면이 연결되지 않습니다. 기본값은 모든 네트워크 주소에서 응답하므로 Windows 방화벽에서 8085 포트의 외부 접속을 허용하지 마세요.
 3. 기본 포트는 8085입니다. 다른 포트라면 월페이퍼의 ‘Libre Hardware Monitor 포트’도 동일하게 맞춥니다.
 4. 프로그램이 실행되는 동안 배경화면은 로컬 /data.json 을 약 4초마다 읽습니다. 연결되지 않으면 15초 뒤 재시도합니다. 사용할 수 없는 센서는 --%로 남습니다. PC 정보는 외부로 보내지 않습니다. GPU는 코어 부하를 우선하고 해당 센서가 없으면 3D 사용률을 사용합니다.
 

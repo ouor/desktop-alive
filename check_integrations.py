@@ -8,6 +8,7 @@ fixture={'Children':[{'Children':[
  sensor('CPU Total','14,7 %','/intelcpu/0/load/0'),
  sensor('GPU Memory','89 %','/gpu-nvidia/0/load/3'),
  sensor('GPU Core','9.4 %','/gpu-nvidia/0/load/0'),
+ sensor('Memory','81 %','/vram/load/1'),
  sensor('Memory','55 %','/ram/load/0')]}]}
 with sync_playwright() as pw:
  b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])

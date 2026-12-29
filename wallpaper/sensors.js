@@ -14,7 +14,9 @@ function parseSensors(root){
   if(n>=0&&n<=100&&(id.includes('/load/')||node.Type==='Load'||String(raw).includes('%'))){
    if(text==='cpu total'||text==='total cpu usage')keep('cpu',3);
    else if(/^\/(?:amd|intel|generic)cpu\/\d+\/load\/0$/.test(id))keep('cpu',2);
-   else if(text==='memory'||text==='physical memory'||/^\/(?:ram|memory)\/load\/0$/.test(id))keep('ram',3);
+   // Total and virtual memory both name their load sensor "Memory".
+   else if(text==='physical memory'||/^\/(?:ram|memory)\/load\/0$/.test(id))keep('ram',3);
+   else if(text==='memory'&&!id.startsWith('/vram/'))keep('ram',2);
    else if(/^gpu (?:core|load|usage|total|utilization)$/.test(text))keep('gpu',3);
    else if(/gpu/.test(id)&&/^(?:d3d )?3d(?: |$)/.test(text))keep('gpu',2);
    else if(/^\/gpu(?:-nvidia|-amd)\/\d+\/load\/0$/.test(id)&&!/(memory|video|bus)/.test(text))keep('gpu',1);

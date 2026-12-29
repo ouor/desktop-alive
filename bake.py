@@ -1,9 +1,9 @@
-"""Bake train.png, city.png and interior.png into wallpaper/assets.js. Run after changing a painting."""
+"""Bake train.webp, city.webp and interior.webp into wallpaper/assets.js. Run after changing a painting."""
 import base64
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parent
-sources=['data:image/png;base64,'+base64.b64encode((root/name).read_bytes()).decode() for name in ['train.png','city.png','interior.png']]
+sources=['data:image/webp;base64,'+base64.b64encode((root/name).read_bytes()).decode() for name in ['train.webp','city.webp','interior.webp']]
 with sync_playwright() as pw:
  b=pw.chromium.launch(channel='chrome')
  p=b.new_page(offline=True)

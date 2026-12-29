@@ -3,5 +3,6 @@
 *.json text eol=lf
 *.py text eol=lf
 *.png binary
+*.webp binary
 *.jpg binary
 *.woff binary

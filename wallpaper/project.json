@@ -1280,20 +1280,20 @@
       "controls": {
         "order": 33,
         "type": "combo",
-        "value": "0",
+        "value": "2",
         "text": "재생 제어 연결",
         "options": [
           {
-            "label": "곡명과 상태만 표시",
-            "value": "0"
+            "label": "Windows 미디어 · YasiroMedia",
+            "value": "2"
           },
           {
             "label": "foobar2000 · Beefweb",
             "value": "1"
           },
           {
-            "label": "기존 로컬 연동 호환",
-            "value": "2"
+            "label": "곡명과 상태만 표시",
+            "value": "0"
           }
         ]
       },

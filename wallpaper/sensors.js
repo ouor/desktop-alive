@@ -26,7 +26,7 @@ function parseSensors(root){
  visit(root);
  return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,v===null?null:Math.round(v)]));
 }
-let mediaToken=null,pollTimer,pollVersion=0;
+let mediaToken=null,mediaCan={},pollTimer,pollVersion=0;
 async function localJSON(url){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3000);
  try{
@@ -44,7 +44,7 @@ async function poll(){
  ]);
  if(version!==pollVersion)return;
  reading=data?parseSensors(data):null;
- mediaToken=media?.token||null;
+ mediaToken=media?.token||null;mediaCan=media||{};
  panel();
  if(opt.stats||opt.controls===2)pollTimer=setTimeout(poll,data||media?4000:15000);
 }

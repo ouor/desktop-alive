@@ -55,10 +55,9 @@ function panel(){
  showTitle(hasSong?track.title:'재생 대기');
  el('title').title=hasSong?track.title:'';
  icon('note','note');icon('mark',playing?'pause':'play');icon('skip','next');
- const active=opt.controls===1||opt.controls===2&&mediaToken;
- el('board').classList.toggle('offline',!active);
  for(const key of ['toggle','next']){
-  el(key).title=active?(key==='next'?'다음 곡':playing?'일시 정지':'재생'):'설정에서 재생 제어 연결을 선택하세요';
+  const active=opt.controls===1||opt.controls===2&&mediaToken&&mediaCan[key]!==false;
+  el(key).title=active?(key==='next'?'다음 곡':playing?'일시 정지':'재생'):opt.controls===2&&mediaToken?'지금 플레이어가 지원하지 않습니다':'';
   el(key).disabled=!active;
  }
 }

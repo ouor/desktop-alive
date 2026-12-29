@@ -24,10 +24,14 @@ ZIP을 풀고 wallpaper 폴더의 index.html을 Wallpaper Engine 웹 배경화�
 
 ## 음악
 
-[Wallpaper Engine 미디어 통합](https://docs.wallpaperengine.io/en/web/audio/media.html)이 곡명과 재생 상태를 제공합니다. 기본 설정은 표시 전용입니다. Libre Hardware Monitor는 재생을 제어하지 않습니다.
+[Wallpaper Engine 미디어 통합](https://docs.wallpaperengine.io/en/web/audio/media.html)이 곡명과 재생 상태를 제공합니다. Wallpaper Engine은 재생을 제어하는 기능을 제공하지 않으므로, 버튼을 쓰려면 작은 보조 프로그램이 필요합니다.
+
+- media/build.cmd를 한 번 실행하면 Windows에 포함된 컴파일러로 YasiroMedia.exe가 만들어집니다. 이 파일을 실행해 두면 창 없이 동작하며, 브라우저를 비롯해 Windows 미디어 컨트롤을 지원하는 앱을 제어합니다. `YasiroMedia.exe stop`으로 끕니다.
+- 현재 플레이어가 받지 않는 버튼은 흐리게 표시됩니다. 예를 들어 브라우저 탭이 다음 곡을 제공하지 않으면 다음 곡 버튼이 꺼집니다.
+- 이 PC 안(127.0.0.1:47836)에서만 접속할 수 있고 웹사이트의 요청은 거부합니다. 키 입력을 흉내 내지 않습니다.
 
 - foobar2000을 사용하는 경우 [Beefweb Remote Control](https://www.foobar2000.org/components/view/foo_beefweb)을 설치하고 로컬 기본 포트 8880을 사용합니다. ‘재생 제어 연결’에서 ‘foobar2000 · Beefweb’을 선택하면 마지막 줄의 버튼이 해당 플레이어로만 재생 전환·다음 곡 요청을 보냅니다. 다른 플레이어가 표시되는 경우 사용에 유의하세요.
-- ‘기존 로컬 연동 호환’은 이전 버전의 별도 제어 서비스를 이미 사용하던 경우에만 선택합니다. 기본 설정으로는 접근하지 않습니다.
+- 버튼이 필요 없으면 ‘곡명과 상태만 표시’를 선택합니다.
 
 ## 쇼케이스 재생성
 개발용 저장소에서 wallpaper 폴더와 showcase.py를 같은 위치에 두세요. Chrome, Python 3.11 및 Python 패키지 playwright, av, numpy, opencv-python이 필요합니다.

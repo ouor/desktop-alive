@@ -19,7 +19,9 @@ window.wallpaperRegisterMediaPropertiesListener=f=>window.mediaInfo=f;
 window.wallpaperRegisterMediaPlaybackListener=f=>window.playState=f;"""
 setup="""async ()=>{
  await document.fonts.load('20px Neo');
- clearTimeout(weatherTimer);clearTimeout(streamTimer); opt.stats=0;
+ clearTimeout(weatherTimer);clearTimeout(streamTimer);
+ // A failed sensor poll would blank the demo readings.
+ clearTimeout(pollTimer);poll=async()=>{}; opt.stats=0;
  const Actual=Date;
  let stamp=0;
  window.Date=class extends Actual{constructor(){super(stamp)}};

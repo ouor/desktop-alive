@@ -214,17 +214,21 @@ void main(){
    float trainCover=smoothstep(.0,.115,passing-.885*(passExit<.5?1.-paneX:paneX));
    if(trainCover>0.)sky=mix(sky,carriage(p)*(1.-.22*weights.y),trainCover);
    if(tunnel>0.)sky=tunnelView(sky,p,weights.y);
-   if(weather.y+weather.z>.01){
+   if(weather.y+weather.z>.004){
      float rain=weather.y;
-     float fall=flakes(p,42.,rain>.0?16.:1.9,rain)+.6*flakes(p,64.,rain>.0?13.:2.2,rain);
-     sky+=vec3(.8,.9,1.)*fall*(.53*weather.z+.22*rain)*(1.-dark);
-     if(rain>.0){
+     // Rain and snow fade independently, so one never borrows the other's shape or speed.
+     float fall=0.;
+     if(rain>.004)fall+=.22*sqrt(rain)*(flakes(p,42.,16.,1.)+.6*flakes(p,64.,13.,1.));
+     if(weather.z>.004)fall+=.53*weather.z*(flakes(p,42.,1.9,0.)+.6*flakes(p,64.,2.2,0.));
+     sky+=vec3(.8,.9,1.)*fall*(1.-dark);
+     if(rain>.004){
+       float wet=smoothstep(.004,.4,rain);
        vec2 z=p/vec2(61.,95.);
        float r=hash(floor(z));
        vec2 delta=fract(z)-vec2(.17+.66*r,.44+.25*sin(t*(.25+r*.5)+r*43.));
        float drop=length(delta);
-       sky*=1.-.19*(1.-smoothstep(.03,.055,drop));
-       sky+=vec3(.72,.84,1.)*.39*(1.-smoothstep(.005,.023,length(delta-vec2(.014,.018))));
+       sky*=1.-.19*wet*(1.-smoothstep(.03,.055,drop));
+       sky+=vec3(.72,.84,1.)*.39*wet*(1.-smoothstep(.005,.023,length(delta-vec2(.014,.018))));
      }
    }
    float pane=abs(mod(p.x+18.,428.)-214.);

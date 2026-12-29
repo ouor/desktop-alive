@@ -1,5 +1,7 @@
 """Offline regression checks for problems found in the 2026-12-29 review."""
 from pathlib import Path
+import base64
+import numpy as np
 from playwright.sync_api import sync_playwright
 url=(Path(__file__).resolve().parent/'wallpaper/index.html').as_uri()
 manual="window.requestAnimationFrame=f=>window.frame=f;window.setInterval=()=>0;performance.now=()=>0;"
@@ -22,7 +24,24 @@ def context(page):
  after=page.evaluate(grab)
  assert len(set(before))>50 and before==after
  assert page.evaluate('opt.scene')==2 and page.evaluate('gl.getError()')==0
-checks=[fps,context]
+def precipitation(page):
+ """Fading rain leaves no drops behind, and does not change the snow that follows it."""
+ page.set_viewport_size({'width':960,'height':540})
+ page.evaluate("fpsLimit=Infinity;resize()")
+ def shot(*weather):
+  a=page.evaluate("""w=>{opt.scene=3;frame(0);gl.uniform1f(loc('t'),21);gl.uniform4fv(loc('weather'),w);gl.drawArrays(gl.TRIANGLES,0,3);
+   const a=new Uint8Array(4*canvas.width*canvas.height);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,a);
+   let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return btoa(s)}""",weather)
+  return np.frombuffer(base64.b64decode(a),np.uint8).astype(int)
+ dry,snow,rain,drizzle=shot(.9,0,0,0),shot(.9,0,1,0),shot(.9,1,0,0),shot(.9,.45,0,0)
+ peak=lambda a,b:np.abs(a-b).max()
+ assert peak(rain,dry)>25 and peak(snow,dry)>25
+ assert peak(shot(.9,.01,0,0),dry)<=8,'drops linger after rain'
+ assert peak(shot(.9,.003,1,0),snow)<=8,'snow falls like rain'
+ a,b=(rain-dry).ravel(),(drizzle-dry).ravel()
+ match=np.corrcoef(a,b)[0,1]
+ assert match>.9,('drizzle is not a lighter rain',match)
+checks=[fps,context,precipitation]
 with sync_playwright() as pw:
  b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
  for check in checks:

@@ -6,9 +6,9 @@
 
 | 방송 시작 | 터널 |
 |:-:|:-:|
-| ![](docs/live.webp) | ![](docs/tunnel.webp) |
+| <img src="docs/live.webp" width="400" height="267"> | <img src="docs/tunnel.webp" width="400" height="267"> |
 | **비** | **눈** |
-| ![](docs/rain.webp) | ![](docs/snow.webp) |
+| <img src="docs/rain.webp" width="400" height="267"> | <img src="docs/snow.webp" width="400" height="267"> |
 
 손잡이와 가방 장식은 눌러 보세요.
 

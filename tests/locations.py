@@ -1,5 +1,7 @@
 from pathlib import Path
-Path('checks').mkdir(exist_ok=True)
+import os
+os.chdir(Path(__file__).resolve().parents[1])
+Path('out/checks').mkdir(parents=True,exist_ok=True)
 import json
 from playwright.sync_api import sync_playwright
 opts=json.loads(Path('wallpaper/project.json').read_text(encoding='utf8'))['general']['properties']

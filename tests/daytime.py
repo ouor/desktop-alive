@@ -1,5 +1,7 @@
 from pathlib import Path
-Path('checks').mkdir(exist_ok=True)
+import os
+os.chdir(Path(__file__).resolve().parents[1])
+Path('out/checks').mkdir(parents=True,exist_ok=True)
 from playwright.sync_api import sync_playwright
 import cv2, numpy as np
 with sync_playwright() as pw:
@@ -18,7 +20,7 @@ with sync_playwright() as pw:
   assert clock==f'{minute//60:02}:{minute%60:02}'
   return cv2.imdecode(np.frombuffer(page.screenshot(),np.uint8),1)
  for m,x in [(0,.15),(360,.24),(660,.65),(1075,.4),(1215,.03)]:
-  cv2.imwrite(f'checks/{m}.jpg',render(m,x))
+  cv2.imwrite(f'out/checks/{m}.jpg',render(m,x))
  for m in [0,720,1080]:
   a,b1,c=[render(m,x) for x in [.905,.0,.005]]
   for l,r in [(a,b1),(b1,c)]:

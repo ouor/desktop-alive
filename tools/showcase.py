@@ -1,14 +1,14 @@
-"""Run python showcase.py to record an offline, deterministic 48-second tour."""
+"""Record an offline, deterministic 48-second tour."""
 from pathlib import Path
 import argparse, av, cv2, numpy as np, time
 from playwright.sync_api import sync_playwright
-root=Path(__file__).resolve().parent
+root=Path(__file__).resolve().parents[1]
 args=argparse.ArgumentParser()
 args.add_argument('--fps',type=int,default=24)
 args.add_argument('--width',type=int,default=1280)
 args.add_argument('--start',type=float,default=0)
 args.add_argument('--end',type=float,default=48)
-args.add_argument('--out',default='showcase.mp4')
+args.add_argument('--out',default='out/showcase.mp4')
 opts=args.parse_args()
 w=opts.width;h=round(w*9/32)*2
 fps=opts.fps
@@ -73,6 +73,7 @@ with sync_playwright() as pw:
  page.wait_for_selector('canvas[data-ready]',timeout=15000)
  page.evaluate(setup)
  start=time.monotonic()
+ (root/'out').mkdir(exist_ok=True)
  with av.open(str(root/opts.out),'w',options={'movflags':'+faststart'}) as output:
   video=output.add_stream('libx264',rate=fps)
   video.width=w;video.height=h;video.pix_fmt='yuv420p'

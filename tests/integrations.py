@@ -1,5 +1,7 @@
 """Browser integration test with synthetic Libre Hardware Monitor and Beefweb replies."""
+import os
 from pathlib import Path
+os.chdir(Path(__file__).resolve().parents[1])
 from playwright.sync_api import sync_playwright
 def sensor(name,value,path):
  return dict(Text=name,Type='Load',SensorId=path,Value=value,Children=[])

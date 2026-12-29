@@ -3,7 +3,7 @@ from pathlib import Path
 import base64,sys
 import numpy as np
 from playwright.sync_api import sync_playwright
-url=(Path(__file__).resolve().parent/'wallpaper/index.html').as_uri()
+url=(Path(__file__).resolve().parents[1]/'wallpaper/index.html').as_uri()
 manual="window.requestAnimationFrame=f=>window.frame=f;window.setInterval=()=>0;performance.now=()=>0;"
 def fps(page):
  """Count draws over ten simulated seconds for display rate / FPS setting pairs."""

@@ -1,5 +1,7 @@
 from pathlib import Path
-Path('checks').mkdir(exist_ok=True)
+import os
+os.chdir(Path(__file__).resolve().parents[1])
+Path('out/checks').mkdir(parents=True,exist_ok=True)
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
  b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
@@ -28,6 +30,6 @@ with sync_playwright() as pw:
    }""",i)
    print(w,i,gaps,upper,lower)
    assert max(gaps)-min(gaps)<.05 and abs(upper-lower)<.05
-   if w==1672 and i==0:p.screenshot(path='checks/wide.png')
-   p.locator('#board').screenshot(path=f'checks/sign{w}-{i}.png')
+   if w==1672 and i==0:p.screenshot(path='out/checks/wide.png')
+   p.locator('#board').screenshot(path=f'out/checks/sign{w}-{i}.png')
  b.close()

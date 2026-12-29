@@ -1,13 +1,14 @@
 """Build local Wallpaper Engine dependent dropdowns from Korean district centers."""
 import json
 from pathlib import Path
-data=json.loads(Path("regions.json").read_text(encoding="utf-8"))
+root=Path(__file__).resolve().parents[1]
+data=json.loads((root/'tools/regions.json').read_text(encoding="utf-8"))
 data['대구광역시']['군위군']=data['경상북도'].pop('군위군')
 ic=data['인천광역시']
 for obsolete in ['남구','서구','동구','중구']: ic.pop(obsolete,None)
 # Approximate representative points after Incheon's July 2026 reorganization.
 ic.update(제물포구=[126.634,37.477],영종구=[126.505,37.491],검단구=[126.675,37.603],서해구=[126.661,37.536])
-project=Path('wallpaper/project.json')
+project=root/'wallpaper/project.json'
 meta=json.loads(project.read_text(encoding='utf-8'))
 p=meta['general']['properties']
 p.pop('coords',None)
@@ -25,7 +26,7 @@ for idx,((prov,areas),key,initial) in enumerate(zip(data.items(),names,preferred
   choices.append(dict(label=area,value=value))
   if area==initial:defaults[key]=value
  p['district'+key]=dict(type='combo',order=9+idx,text='날씨 · 시·군·구',value=defaults[key],condition=f"weather.value && province.value === '{key}'",options=choices)
-for i,k in enumerate(['music','stats','events','doze','phone','interactive','seasons']):p[k]['order']=26+i
+for i,k in enumerate(['stream','music','stats','events','doze','phone','interactive','seasons']):p[k]['order']=26+i
 project.write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf-8')
-Path('wallpaper/locations.js').write_text('const districtDefaults='+json.dumps(defaults,indent=2)+';\n',encoding='utf-8')
+(root/'wallpaper/locations.js').write_text('const districtDefaults='+json.dumps(defaults,indent=2)+';\n',encoding='utf-8')
 print(len(defaults),sum(len(areas) for areas in data.values()))

@@ -19,6 +19,22 @@ function icon(id,key){
  const i=el(id);if(i.dataset.key===key)return;
  i.dataset.key=key;i.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="'+pictograms[key]+'"/></svg>';
 }
+// A title wider than its slot rests at the start, then scrolls one font pixel at a time.
+const roll={clock:0,travel:0,x:0};
+function showTitle(text){
+ const song=el('song');
+ if(song.textContent!==text){song.textContent=text;roll.clock=0}
+ const em=parseFloat(getComputedStyle(song).fontSize),width=song.getBoundingClientRect().width;
+ const travel=width>el('title').clientWidth+1?width/em+2:0;
+ el('again').textContent=travel?text:'';
+ if(!travel)roll.clock=0;
+ roll.travel=travel;
+}
+function marquee(dt){
+ if(roll.travel){roll.clock+=dt;if((roll.clock-2)*1.6>=roll.travel)roll.clock=0}
+ const x=Math.floor(Math.max(0,roll.clock-2)*1.6*16)/16;
+ if(x!==roll.x){roll.x=x;el('roll').style.transform='translateX('+-x+'em)'}
+}
 function panel(){
  const date=new Date(),[a,b,f]=lighting(date,opt.scene);
  document.documentElement.style.setProperty('--power',1-.12*((a===1?1-f:0)+(b===1?f:0)));
@@ -36,7 +52,7 @@ function panel(){
   const n=reading?.[id];el(id).textContent=Number.isFinite(n)&&n>=0&&n<=100?n+'%':'--%';
  }
  const hasSong=(playing||paused)&&track.title&&!['video','image'].includes(track.contentType);
- el('title').textContent=hasSong?track.title:'재생 대기';
+ showTitle(hasSong?track.title:'재생 대기');
  el('title').title=hasSong?track.title:'';
  icon('note','note');icon('mark',playing?'pause':'play');icon('skip','next');
  const active=opt.controls===1||opt.controls===2&&mediaToken;

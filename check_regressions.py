@@ -59,7 +59,30 @@ def taps(page):
   canvas.onpointerdown({clientX:(110-camera.x)*camera.sx,clientY:(121-camera.y)*camera.sy});
   const hits=[];for(let i=0;i<37000;i++)if(step())hits.push(i/10);return hits}""")
  assert hits and hits[-1]<5,(hits[:1],hits[-1:])
-checks=[fps,context,precipitation,proportions,taps]
+def readings(page):
+ """Digits never move the units or icons, and nothing overflows its reserved width."""
+ page.evaluate("document.fonts.load('31px Neo')")
+ for w,h in [(1920,1080),(1280,720),(2560,1440)]:
+  page.set_viewport_size({'width':w,'height':h})
+  seen=set()
+  for n,temp in [(5,2),(42,28),(100,-15),(None,None)]:
+   seen.add(page.evaluate("""([n,t])=>{resize();reading={cpu:n,gpu:n,ram:n};wx=t===null?null:{weather_code:0,temperature_2m:t,cloud_cover:0};panel();
+    const ids=['cpu','gpu','ram','temp'];
+    if(ids.some(k=>el(k).scrollWidth>el(k).clientWidth+1))throw Error('overflow '+n);
+    return JSON.stringify([...ids,'cpuIcon','gpuIcon','ramIcon','sky','time'].map(k=>{const r=el(k).getBoundingClientRect();return [r.left,r.right]}))}""",[n,temp]))
+  assert len(seen)==1,(w,h,seen)
+def title(page):
+ """Long titles rest, scroll through once and start over; short ones stay still."""
+ page.evaluate("document.fonts.load('31px Neo')")
+ page.set_viewport_size({'width':1280,'height':720})
+ show="s=>{resize();playing=true;track={title:s};panel();return roll.travel}"
+ assert page.evaluate(show,'밤편지')==0
+ travel=page.evaluate(show,'달빛 아래 한강을 건너며 부르는 노래')
+ assert travel>10
+ xs=page.evaluate("Array.from({length:600},()=>{marquee(.05);return roll.x})")
+ assert xs[30]==0 and max(xs)>travel-.2 and max(xs)<=travel and xs[xs.index(max(xs))+2]==0
+ assert page.evaluate(show,'밤편지')==0 and page.evaluate("marquee(.05);roll.x")==0
+checks=[fps,context,precipitation,proportions,taps,readings,title]
 # Name checks on the command line to run only those, for example in parallel.
 checks=[c for c in checks if not sys.argv[1:] or c.__name__ in sys.argv[1:]]
 with sync_playwright() as pw:

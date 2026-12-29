@@ -400,6 +400,7 @@ async function start(){
    if(gl.isContextLost())return;
    const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
    elapsed=(elapsed+dt)%3600;
+   marquee(dt);
    travel=(travel+dt*.016*Math.max(0,opt.trainspeed)/100)%.91;
    const date=new Date();
    const [from,to,blend]=lighting(date,opt.scene);

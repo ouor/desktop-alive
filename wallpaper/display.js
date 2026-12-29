@@ -5,6 +5,7 @@ const pictograms={
  gpu:'M0 2H1V3H16V13H11V15H4V13H1V15H0ZM2 6V10H3V11H6V10H7V6H6V5H3V6ZM9 6V10H10V11H13V10H14V6H13V5H10V6ZM4 7H5V9H4ZM11 7H12V9H11Z',
  ram:'M0 3H16V12H0ZM2 5V10H5V5ZM7 5V10H9V5ZM11 5V10H14V5ZM1 12H3V14H1ZM4 12H6V14H4ZM7 12H9V14H7ZM10 12H12V14H10ZM13 12H15V14H13Z',
  note:'M5 3H9V2H15V12H14V13H10V12H9V10H10V9H13V5H10V6H7V14H6V15H2V14H1V12H2V11H5Z',
+ live:'M6 6H10V10H6ZM3 3H5V5H4V11H5V13H3V11H2V5H3ZM11 3H13V5H14V11H13V13H11V11H12V5H11Z',
  play:'M3 2H5V3H7V4H9V5H11V6H13V7H15V9H13V10H11V11H9V12H7V13H5V14H3Z',
  pause:'M3 2H7V14H3ZM10 2H14V14H10Z',
  next:'M1 2H2V3H4V4H6V5H8V6H10V7H11V9H10V10H8V11H6V12H4V13H2V14H1ZM12 2H15V14H12Z',
@@ -41,7 +42,7 @@ function panel(){
  const pad=n=>String(n).padStart(2,'0');
  el('date').textContent=pad(date.getMonth()+1)+'/'+pad(date.getDate())+' '+'일월화수목금토'[date.getDay()];
  el('time').textContent=date.toTimeString().slice(0,5);
- for(const [id,flag] of [['date',opt.showdate],['time',opt.clockmode],['weather',opt.weather],['music',opt.music],['pc',opt.stats]])el(id).style.visibility=flag?'visible':'hidden';
+ for(const [id,flag] of [['date',opt.showdate],['time',opt.clockmode],['weather',opt.weather],['music',opt.music||notice],['pc',opt.stats]])el(id).style.visibility=flag?'visible':'hidden';
  const kind=wx?describe(wx.weather_code):'';
  const sky=kind==='맑음'||kind==='대체로 맑음'?(date.getHours()<6||date.getHours()>=20?'moon':'sun'):kind==='안개'?'fog':kind==='눈'?'snow':['비','뇌우','소나기'].includes(kind)?'rain':'cloud';
  icon('sky',sky);el('sky').style.opacity=wx?1:.38;
@@ -53,14 +54,14 @@ function panel(){
  }
  const hasSong=(playing||paused)&&track.title&&!['video','image'].includes(track.contentType);
  el('title').title=hasSong?track.title:'';
- icon('note','note');icon('mark',playing?'pause':'play');icon('skip','next');
+ icon('note',notice?'live':'note');el('music').classList.toggle('live',Boolean(notice));icon('mark',playing?'pause':'play');icon('skip','next');
  // Wallpaper Engine cannot control players, so buttons exist only with a connection chosen.
  const active=opt.controls===1;
  for(const key of ['toggle','next']){
   el(key).title=key==='next'?'다음 곡':playing?'일시 정지':'재생';
   el(key).hidden=!active;
  }
- showTitle(hasSong?track.title:'재생 대기');
+ showTitle(notice?notice.text:hasSong?track.title:'재생 대기');
 }
 async function transport(action){
  try{

@@ -86,44 +86,44 @@
         "value": true
       },
       "music": {
-        "order": 26,
+        "order": 27,
         "text": "음악 곡명",
         "type": "bool",
         "value": true
       },
       "stats": {
-        "order": 27,
+        "order": 28,
         "text": "CPU · GPU · RAM (Libre Hardware Monitor)",
         "type": "bool",
         "value": true
       },
       "events": {
-        "order": 28,
+        "order": 29,
         "text": "터널 및 반대편 열차",
         "type": "bool",
         "value": true
       },
       "doze": {
-        "order": 29,
+        "order": 30,
         "text": "졸음 동작",
         "type": "bool",
         "value": true
       },
       "phone": {
-        "order": 30,
+        "order": 31,
         "text": "가방 속 알림 빛",
         "type": "bool",
         "value": true
       },
       "interactive": {
         "value": true,
-        "order": 31,
+        "order": 32,
         "text": "손잡이와 가방 장식 클릭",
         "type": "bool"
       },
       "seasons": {
         "value": true,
-        "order": 32,
+        "order": 33,
         "text": "계절별 산 색상",
         "type": "bool"
       },
@@ -1278,7 +1278,7 @@
         ]
       },
       "controls": {
-        "order": 33,
+        "order": 34,
         "type": "combo",
         "value": "0",
         "text": "재생 버튼",
@@ -1294,11 +1294,17 @@
         ]
       },
       "sensorport": {
-        "order": 34,
+        "order": 35,
         "text": "Libre Hardware Monitor 포트",
         "type": "textinput",
         "value": "8085",
         "condition": "stats.value"
+      },
+      "stream": {
+        "order": 26,
+        "type": "bool",
+        "text": "방송 포스터와 시작 알림 (치지직)",
+        "value": true
       }
     }
   },

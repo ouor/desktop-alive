@@ -82,7 +82,22 @@ def title(page):
  xs=page.evaluate("Array.from({length:600},()=>{marquee(.05);return roll.x})")
  assert xs[30]==0 and max(xs)>travel-.2 and max(xs)<=travel and xs[xs.index(max(xs))+2]==0
  assert page.evaluate(show,'밤편지')==0 and page.evaluate("marquee(.05);roll.x")==0
-checks=[fps,context,precipitation,proportions,taps,readings,title]
+def stream(page):
+ """The poster follows the channel, and announces a start once."""
+ page.evaluate("document.fonts.load('31px Neo')")
+ page.evaluate("fpsLimit=Infinity;window.n=0;gl.drawArrays=()=>{};playing=true;track={title:'노래'};panel();0")
+ song=lambda:page.evaluate("el('song').textContent")
+ tick=lambda s:page.evaluate("s=>{for(let i=0;i<s*10;i++)frame(n+=100)}",s)
+ page.evaluate("showStream({live:true,title:'이미 방송 중'})");tick(1)
+ assert song()=='노래','a stream that was already live is not news'
+ page.evaluate("showStream({live:false})");tick(1)
+ page.evaluate("showStream({live:true,title:'제목'})");tick(1)
+ assert song()=='방송 시작 · 제목'
+ page.evaluate("showStream({live:true,title:'제목'})");tick(40)
+ assert song()=='노래','the notice leaves'
+ page.evaluate("wallpaperPropertyListener.applyUserProperties({stream:{value:false}})")
+ assert page.evaluate('stream') is None
+checks=[fps,context,precipitation,proportions,taps,readings,title,stream]
 # Name checks on the command line to run only those, for example in parallel.
 checks=[c for c in checks if not sys.argv[1:] or c.__name__ in sys.argv[1:]]
 with sync_playwright() as pw:

@@ -28,6 +28,13 @@ ZIP을 풀고 wallpaper 폴더의 index.html을 Wallpaper Engine 웹 배경화�
 
 - foobar2000을 사용하는 경우 [Beefweb Remote Control](https://www.foobar2000.org/components/view/foo_beefweb)을 설치하고 로컬 기본 포트 8880을 사용합니다. ‘재생 버튼’에서 ‘foobar2000 · Beefweb’을 선택하면 마지막 줄의 버튼이 해당 플레이어로만 재생 전환·다음 곡 요청을 보냅니다. 다른 플레이어가 표시되는 경우 사용에 유의하세요.
 
+## 방송 포스터
+
+전광판 아래 포스터가 치지직 채널의 상태를 보여 줍니다. 방송이 시작되면 불이 켜지고 전광판에 제목이 한 번 지나갑니다. 배경화면을 켰을 때 이미 방송 중이면 포스터만 켜집니다.
+
+- 포스터를 눌러 방송을 열 수는 없습니다. Wallpaper Engine은 웹 배경화면이 브라우저를 열거나 클립보드에 복사하는 것을 막습니다.
+- 약 2분마다 중계 서버(streamer-status)에 채널 번호를 보내 확인합니다. 치지직은 배경화면의 직접 요청을 거부합니다. 설정에서 끄면 요청하지 않습니다.
+
 ## 쇼케이스 재생성
 개발용 저장소에서 wallpaper 폴더와 showcase.py를 같은 위치에 두세요. Chrome, Python 3.11 및 Python 패키지 playwright, av, numpy, opencv-python이 필요합니다.
 

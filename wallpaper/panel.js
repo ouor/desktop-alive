@@ -1,6 +1,6 @@
 'use strict';
 const el=id=>document.getElementById(id);
-const opt={trainspeed:100,motion:100,paper:60,clockmode:2,scene:0,showdate:1,weather:1,province:'seoul',coords:districtDefaults.seoul,music:1,stats:1,controls:0,sensorport:8085,events:1,doze:1,phone:1,seasons:1,interactive:1};
+const opt={trainspeed:100,motion:100,paper:60,clockmode:2,scene:0,showdate:1,weather:1,province:'seoul',coords:districtDefaults.seoul,stream:1,music:1,stats:1,controls:0,sensorport:8085,events:1,doze:1,phone:1,seasons:1,interactive:1};
 const districts={...districtDefaults};
 let paused=false;
 // Wallpaper Engine only reports the user's FPS setting; scene.js has to apply it.
@@ -36,7 +36,7 @@ window.wallpaperPropertyListener={applyGeneralProperties(props){
  if(props.fps>0)fpsLimit=props.fps;
 },applyUserProperties(props){
  const connection=[opt.sensorport,opt.stats].join();
- const old=opt.coords+'|'+opt.weather;
+ const old=opt.coords+'|'+opt.weather,shown=opt.stream;
  for(const key of Object.keys(districts)){
   const selection=props['district'+key];
   if(selection)districts[key]=String(selection.value);
@@ -47,6 +47,7 @@ window.wallpaperPropertyListener={applyGeneralProperties(props){
  if(connection!==[opt.sensorport,opt.stats].join()){
   pollVersion++;clearTimeout(pollTimer);reading=null;pollTimer=setTimeout(poll,400);
  }
+ if(shown!==opt.stream)restartStream();
  if(old!==opt.coords+'|'+opt.weather){wx=null;requestId++;clearTimeout(weatherTimer);weatherTimer=setTimeout(updateWeather,800)}
  panel();
 }};

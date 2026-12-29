@@ -27,6 +27,7 @@ svg{fill:currentColor;filter:drop-shadow(0 0 .055em currentColor)}
 #music{gap:.15em;padding-inline-end:.055em}
 /* Starts where a two-digit reading starts. */
 #title{display:block;flex:1;min-width:0;margin-inline-start:calc(var(--gap) + .5em - .15em);overflow:hidden;line-height:1.17}
+#music.live #note{color:var(--red)}
 #roll{display:inline-flex;gap:2em;will-change:transform}
 button{font:inherit;display:grid;place-items:center;padding:0;border:none;color:var(--red);background:none;flex:none;width:1.18em;height:1.16em;min-width:0;overflow:visible;cursor:pointer}
 button:hover,button:focus-visible,button:active{color:var(--amber)}

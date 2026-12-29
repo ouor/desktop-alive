@@ -15,7 +15,9 @@ void main(){uv=vec2(.5+.5*p.x,.5-.5*p.y);gl_Position=vec4(p,0.,1.);}`;
 const fragmentSource=`
 precision highp float;
 varying vec2 uv;
-uniform sampler2D train,city,grain,strap;
+uniform sampler2D train,city,grain,strap,poster;
+uniform vec4 sheet;
+uniform float onair;
 uniform vec2 crop,board;
 uniform float pan;
 uniform vec4 weather;
@@ -215,6 +217,13 @@ void main(){
    shadow=1.-smoothstep(2.,22.,length(max(abs(s-vec2(186.,94.))-vec2(176.,77.),0.)));
    if(hung>0.){lit=s+vec2(1248.,30.);base=mix(base,vec4(texture2D(train,lit/vec2(1672.,941.)).rgb,1.),hung);}
  }
+ // The channel poster fills the wall panel below the display.
+ vec4 ad=vec4(0.);
+ vec2 place=(p-sheet.xy)/sheet.zw;
+ if(sheet.z>0.&&place.x>0.&&place.x<1.&&place.y>0.&&place.y<1.){
+   ad=texture2D(poster,place);ad.a*=1.-hung;
+   base.rgb=mix(base.rgb,ad.rgb,ad.a);
+ }
  vec2 g=u*vec2(1.78,1.);
  float cloud=noise(g,.019)*.58+noise(g,.049)*.29+noise(g,.10)*.13;
  float fine=noise(g,2.1);
@@ -230,6 +239,12 @@ void main(){
  float dark=max(tunnel*.38+occlusion*.62,passing*.62);
  c=mix(c,c*vec3(.44,.54,.74)+vec3(.024,.028,.061),dark);
  c+=phone*vec3(.26,.46,.53)*bell((p-vec2(1156.,706.))/vec2(70.,24.));
+ // On air the poster is lit from behind, whatever the light in the carriage.
+ if(sheet.z>0.&&onair>0.){
+   vec2 rim=max(abs(p-sheet.xy-.5*sheet.zw)-.5*sheet.zw+4.,0.);
+   c+=onair*(1.-ad.a)*(1.-hung)*base.a*vec3(.30,.21,.12)*(.35+.65*weights.y)*exp(-dot(rim,rim)/900.);
+   c=mix(c,ad.rgb*(.9+.1*weights.z),ad.a*onair*.94);
+ }
  if(base.a<1.){
    vec2 q=(p-vec2(200.,16.))/vec2(984.,482.);
    float paneX=q.x;
@@ -323,6 +338,9 @@ function build(layers){
  const attr=gl.getAttribLocation(program,'p');
  gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0);
  ['train','city','grain','strap'].forEach((name,i)=>texture(name,i,layers[name],name==='grain'));
+ gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.uniform1i(loc('poster'),4);
+ for(const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ posterStale=true;
 }
 function texture(name,i,img,repeat=false){
  gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
@@ -346,7 +364,7 @@ function resize(){
  gl.uniform2f(loc('crop'),cw,ch);gl.uniform1f(loc('pan'),left-(1-cw)*.5);
  gl.uniform2f(loc('board'),hung?at[0]:-1,at[1]);
  const sx=innerWidth/(1672*cw),sy=innerHeight/(941*ch);
- camera={sx,sy,x:left*1672,y:0};
+ camera={sx,sy,x:left*1672,y:0,scale};posterStale=true;
  const pitch=Math.min(sx,sy);
  const sign=el('board');
  sign.style.setProperty('--pitch',pitch+'px');
@@ -386,7 +404,7 @@ async function start(){
  // Without preventDefault the browser never sends the restored event.
  canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
  canvas.addEventListener('webglcontextrestored',()=>{build(layers);resize()});
- let last=performance.now(),elapsed=0,travel=0;
+ let last=performance.now(),elapsed=0,travel=0,onair=0;
  const climate=[0,0,0,0];
  const taps=[9,9,9]; // Seconds since each strap or charm was clicked.
  canvas.onpointerdown=e=>{
@@ -401,6 +419,14 @@ async function start(){
    const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
    elapsed=(elapsed+dt)%3600;
    marquee(dt);
+   const ring=ageStream(dt);
+   if(posterStale){
+    // Twice the size on screen, so linear filtering averages it evenly.
+    posterStale=false;gl.activeTexture(gl.TEXTURE4);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,drawPoster(2*camera.sx*camera.scale));
+   }
+   onair+=((stream?.live?1:0)-onair)*(1-Math.exp(-dt*1.4));
+   gl.uniform4f(loc('sheet'),poster.x,poster.y,opt.stream?poster.w:0,poster.h);
    travel=(travel+dt*.016*Math.max(0,opt.trainspeed)/100)%.91;
    const date=new Date();
    const [from,to,blend]=lighting(date,opt.scene);
@@ -412,7 +438,9 @@ async function start(){
    const target=weatherFx();
    for(let i=0;i<4;i++)climate[i]+=(target[i]-climate[i])*(1-Math.exp(-dt*.9));
    gl.uniform4fv(loc('weather'),climate);
-   const uniforms={blend,travel,t:elapsed,oldScene:from,newScene:to,movement:opt.motion/100,paper:opt.paper/100,...eventsAt(elapsed)};
+   const uniforms={blend,travel,t:elapsed,oldScene:from,newScene:to,movement:opt.motion/100,paper:opt.paper/100,onair,...eventsAt(elapsed)};
+   if(opt.phone)uniforms.phone=Math.max(uniforms.phone,ring);
+
    for(const k in uniforms)gl.uniform1f(loc(k),uniforms[k]);
    gl.drawArrays(gl.TRIANGLES,0,3);
    if(!canvas.dataset.ready)canvas.dataset.ready='true';

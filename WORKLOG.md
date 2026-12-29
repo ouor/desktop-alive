@@ -15,6 +15,7 @@
 9. 쇼케이스에서 DEMO 배지와 하단 장면 자막을 제거했다. 최종 영상은 무음 48초, 1280×720, 24fps다. 촬영용 페이지에서만 시간, 날씨, 곡명과 센서값을 시뮬레이션한다. 터널 발췌는 36~43초다.
 
 10. 2026-12-29 전체 검토 후 수정했다. Wallpaper Engine의 FPS 설정을 따르고, WebGL 컨텍스트가 사라져도 설정을 유지한 채 복구한다. RAM에 가상 메모리 수치가 표시되던 문제와 클릭한 손잡이가 한 시간마다 다시 흔들리던 문제를 고쳤다. 비와 눈은 서로 독립적으로 옅어진다. 화면 비율이 달라도 그림을 늘리지 않고 자르며, 세로 화면에서는 인물을 따라가고 전광판을 창문 위쪽에 건다. 빗방울은 크기가 섞여 맺히고 풍경을 굴절시키며 흘러내린다. 그림 처리를 빌드 단계로 옮겨 Chrome 기준 준비 시간이 약 1.07초에서 0.23초로 줄었고 결과 화면은 픽셀 단위로 같다.
+11. 전광판 아래 벽에 치지직 방송 포스터를 추가했다. 치지직 API는 외부 페이지의 요청을 403으로 거부하므로 별도 프로젝트 space/streamer-status의 Cloudflare Worker를 거친다. 포스터는 캔버스에 그려 셰이더 텍스처로 올리므로 시간대 색과 터널의 어둠을 함께 받는다. 주소는 stream.js의 channel에 있다.
 
 ## 소스와 재생성
 
@@ -25,6 +26,7 @@
 | wallpaper/assets.js | 로컬 파일에서 WebGL로 읽을 수 있도록 처리된 PNG를 Base64로 내장. 생성 파일이라 버전 관리에서 제외하며 클론 후 bake.py로 만든다 |
 | wallpaper/scene.js | 창문 마스크, 객실 합성, 카메라, 색과 반사, 시간과 이동, 이벤트, 클릭 영역 |
 | wallpaper/design.css, display.js, index.html | 공통 색·간격·크기, SVG 아이콘과 표시·조작 |
+| wallpaper/stream.js | 방송 상태 확인, 포스터 그리기와 시작 알림 |
 | wallpaper/panel.js, sensors.js | 날씨·설정·미디어 이벤트, 센서 해석과 로컬 연결 |
 | regions.json, locations.py | 지역 목록 원자료, 선택지 및 기본값 생성 |
 | wallpaper/project.json, locations.js | Wallpaper Engine 설정과 지역별 기본 좌표 |
